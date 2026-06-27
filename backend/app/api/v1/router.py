@@ -1,6 +1,6 @@
 from fastapi import APIRouter
 
-from app.api.v1 import auth, bookings, classes, courts, dashboard, media, profiles, reviews, search, sessions, venues, workspaces
+from app.api.v1 import auth, bookings, classes, courts, dashboard, media, profiles, reviews, search, sessions, transactions, venues, workspaces
 
 api_router = APIRouter(prefix="/api/v1")
 api_router.include_router(auth.router)
@@ -15,3 +15,4 @@ api_router.include_router(workspaces.router)
 api_router.include_router(classes.router)
 api_router.include_router(reviews.router)
 api_router.include_router(dashboard.router)
+api_router.include_router(transactions.router)

@@ -1,12 +1,19 @@
+import logging
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.v1.router import api_router
+from app.core.kafka_client import close_producer, get_producer
 from app.core.logging import configure_logging
+from app.core.redis_client import close_redis, get_redis
+from app.core.store import store
+from app.models.entities import JoinStatus
 from app.services.auth_service import AuthService
 from app.services.seed import seed_data
+
+logger = logging.getLogger(__name__)
 
 
 @asynccontextmanager
@@ -14,7 +21,33 @@ async def lifespan(_app: FastAPI):
     configure_logging()
     AuthService().seed_admin()
     seed_data()
+
+    # --- Redis: connect and seed slot counters for all sessions ---
+    try:
+        redis = await get_redis()
+        for session_id, session in store.sessions.items():
+            accepted = sum(
+                1 for p in store.participants[session_id]
+                if p.get("join_status") == JoinStatus.accepted.value
+            )
+            remaining = max(int(session["capacity"]) - accepted, 0)
+            # NX = only set if the key does not already exist (safe on restart)
+            await redis.set(f"session:{session_id}:slots", remaining, nx=True)
+        logger.info("Redis slot counters seeded for %d sessions", len(store.sessions))
+    except Exception as exc:
+        logger.warning("Redis unavailable at startup — slot counters not seeded: %s", exc)
+
+    # --- Kafka: warm up producer connection ---
+    try:
+        await get_producer()
+    except Exception as exc:
+        logger.warning("Kafka unavailable at startup — producer not connected: %s", exc)
+
     yield
+
+    # --- Graceful shutdown ---
+    await close_redis()
+    await close_producer()
 
 
 app = FastAPI(title="Sports Social Ecosystem", lifespan=lifespan)

@@ -17,6 +17,15 @@ class Settings(BaseSettings):
     admin_password: str = "Admin@123!"
     admin_display_name: str = "Admin"
 
+    redis_url: str = "redis://localhost:6379/0"
+    kafka_bootstrap_servers: str = "localhost:9092"
+    kafka_consumer_group_id: str = "athleto-workers"
+
+    @property
+    def postgres_async_dsn(self) -> str:
+        """psycopg AsyncConnection DSN — strips SQLAlchemy driver prefix."""
+        return self.postgres_dsn.replace("postgresql+psycopg://", "postgresql://")
+
 
 settings = Settings()
 

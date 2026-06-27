@@ -11,9 +11,43 @@ services:
       - postgres
       - mongo
       - elasticsearch
+      - redis
+      - kafka
     volumes:
       - ../backend/app:/app/app
     command: ["uvicorn", "app.main:app", "--reload", "--host", "0.0.0.0", "--port", "8000"]
+
+  match-worker:
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile
+    env_file:
+      - ../backend/.env.example
+    depends_on:
+      - postgres
+      - redis
+      - kafka
+    volumes:
+      - ../backend/app:/app/app
+      - ../backend/worker_entrypoint.py:/app/worker_entrypoint.py
+    command: ["python", "worker_entrypoint.py", "match"]
+    restart: on-failure
+
+  booking-worker:
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile
+    env_file:
+      - ../backend/.env.example
+    depends_on:
+      - postgres
+      - redis
+      - kafka
+    volumes:
+      - ../backend/app:/app/app
+      - ../backend/worker_entrypoint.py:/app/worker_entrypoint.py
+    command: ["python", "worker_entrypoint.py", "booking"]
+    restart: on-failure
 
   postgres:
     image: postgres:16-alpine
@@ -25,6 +59,7 @@ services:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+      - ../backend/contracts/postgres/migrations/002_event_driven_tables.sql:/docker-entrypoint-initdb.d/002_event_driven_tables.sql
 
   mongo:
     image: mongo:7
@@ -44,6 +79,32 @@ services:
     volumes:
       - elastic_data:/usr/share/elasticsearch/data
 
+  redis:
+    image: redis:7.2-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    command: ["redis-server", "--appendonly", "yes"]
+
+  kafka:
+    image: bitnami/kafka:3.7
+    ports:
+      - "9092:9092"
+    environment:
+      KAFKA_CFG_NODE_ID: "1"
+      KAFKA_CFG_PROCESS_ROLES: "broker,controller"
+      KAFKA_CFG_CONTROLLER_QUORUM_VOTERS: "1@kafka:9093"
+      KAFKA_CFG_LISTENERS: "PLAINTEXT://:9092,CONTROLLER://:9093"
+      KAFKA_CFG_ADVERTISED_LISTENERS: "PLAINTEXT://kafka:9092"
+      KAFKA_CFG_LISTENER_SECURITY_PROTOCOL_MAP: "CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT"
+      KAFKA_CFG_CONTROLLER_LISTENER_NAMES: "CONTROLLER"
+      KAFKA_CFG_AUTO_CREATE_TOPICS_ENABLE: "true"
+      KAFKA_CFG_NUM_PARTITIONS: "3"
+      ALLOW_PLAINTEXT_LISTENER: "yes"
+    volumes:
+      - kafka_data:/bitnami/kafka
+
   dozzle:
     image: amir20/dozzle:latest
     ports:
@@ -57,3 +118,5 @@ volumes:
   postgres_data:
   mongo_data:
   elastic_data:
+  redis_data:
+  kafka_data:

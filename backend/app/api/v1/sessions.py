@@ -1,7 +1,14 @@
 from fastapi import APIRouter, Depends
 
 from app.api.deps.auth import get_current_user
-from app.api.v1.schemas import ChatMessageResponse, ChatThreadResponse, JoinResponse, SendMessageRequest, SessionCreateRequest, SessionResponse
+from app.api.v1.schemas import (
+    AcceptedResponse,
+    ChatMessageResponse,
+    ChatThreadResponse,
+    SendMessageRequest,
+    SessionCreateRequest,
+    SessionResponse,
+)
 from app.services.chat_service import ChatService
 from app.services.session_service import SessionService
 
@@ -15,9 +22,9 @@ def create_session(payload: SessionCreateRequest, current_user: dict = Depends(g
     return service.create_session(current_user["user_id"], payload.model_dump())
 
 
-@router.post("/{session_id}/join", response_model=JoinResponse)
-def join_session(session_id: str, current_user: dict = Depends(get_current_user)):
-    return service.join_session(session_id, current_user["user_id"])
+@router.post("/{session_id}/join", response_model=AcceptedResponse, status_code=202)
+async def join_session(session_id: str, current_user: dict = Depends(get_current_user)):
+    return await service.join_session(session_id, current_user["user_id"])
 
 
 @router.get("", response_model=list[SessionResponse])

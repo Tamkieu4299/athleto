@@ -350,3 +350,20 @@ class ReviewResponse(BaseModel):
     reviewed_user_id: str
     rating: int
     comment: str | None = None
+
+
+class AcceptedResponse(BaseModel):
+    tracking_id: str
+    status: str = "pending"
+    polling_url: str
+
+
+class TransactionStatusResponse(BaseModel):
+    tracking_id: str
+    event_type: str
+    aggregate_id: str
+    user_id: str
+    status: str
+    failure_reason: str | None = None
+    created_at: str
+    updated_at: str

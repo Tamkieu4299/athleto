@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(cat /home/tamkieu/workspace/athleto/backend/app/core/*.py)",
+      "Bash(flutter doctor:*)",
+      "Bash(grep -E \"\\\\.\\(py\\)$\")",
+      "Bash(wc:*)",
+      "Bash(xargs ls:*)",
+      "Bash(python -c ':*)",
+      "Bash(python3 -c ':*)",
+      "Read(//home/tamkieu/workspace/**)",
+      "Bash(zip -r athleto.zip athleto/ --exclude \"athleto/.git/*\" --exclude \"athleto/**/__pycache__/*\" --exclude \"athleto/**/*.pyc\")"
+    ]
+  }
+}
