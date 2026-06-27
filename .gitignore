@@ -1,0 +1,16 @@
+.DS_Store
+.idea/
+.vscode/
+__pycache__/
+*.pyc
+*.log
+.env
+.env.*
+node_modules/
+dist/
+build/
+coverage/
+backend/.venv/
+mobile/flutter_app/build/
+web/dashboard/dist/
+

@@ -1,50 +1,90 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+<!--
+Sync Impact Report
+Version change: template -> 1.0.0
+Modified principles:
+- New: I. Containerized Python Core
+- New: II. Polyglot Data Ownership
+- New: III. Stateless Security and RBAC
+- New: IV. Workspace Reuse by Composition
+- New: V. Thin Clients and Direct Media Uploads
+Added sections:
+- Architecture and Data Boundaries
+- Governance and Quality Gates
+Removed sections:
+- None
+Templates requiring updates:
+- ⚠ .specify/templates/plan-template.md
+- ⚠ .specify/templates/spec-template.md
+- ⚠ .specify/templates/tasks-template.md
+- ⚠ .specify/templates/commands/*.md
+Follow-up TODOs:
+- None
+-->
+
+# Sports Social Ecosystem Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Containerized Python Core
+The backend is the system's execution layer and MUST be implemented in Python.
+It MUST run inside Docker containers so local, CI, and production environments
+share the same deployment shape. The backend MAY be organized as a monolith
+today and remain microservices-ready only where clear boundaries justify the
+added complexity. New server-side capabilities MUST be designed to fit the
+existing containerized Python core rather than creating ad hoc runtime stacks.
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+### II. Polyglot Data Ownership
+Each storage engine has a single, explicit responsibility. PostgreSQL is the
+system of record for ACID-bound entities, including user accounts, club
+memberships, court bookings, and financial transactions. MongoDB stores
+document-shaped and fast-evolving records such as enriched profiles,
+achievement histories, media metadata, social feeds, chat history, and
+activity logs. Elasticsearch is read-optimized search infrastructure for
+geolocation and full-text discovery only. Mutable business state MUST NOT rely
+on Elasticsearch as the source of truth.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+### III. Stateless Security and RBAC
+Authentication MUST be stateless and JWT-based across mobile and web clients.
+All protected actions MUST enforce role-based access control, and role checks
+MUST distinguish at minimum between Standard User, Coach, and Venue Owner.
+Authorization decisions MUST happen on the backend, and token contents MUST
+not be trusted without server-side validation. Any new privileged capability
+MUST define its access rules before implementation.
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+### IV. Workspace Reuse by Composition
+Coaching, clubs, and future collaborative experiences MUST extend the same
+core Profile, Session, and Chat entities through a shared Workspace context.
+Feature teams MUST reuse these shared primitives instead of duplicating
+domain models for each product area. New modules MAY add specialized behavior,
+but they MUST preserve the shared identity and relationships of the core
+workspace entities. This rule exists to keep the social ecosystem coherent as
+the product expands.
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### V. Thin Clients and Direct Media Uploads
+Flutter and React clients are presentational and state-management layers only.
+They MUST NOT contain business rules, authority checks, or persistence logic.
+Media uploads MUST use presigned URLs that send assets directly to cloud
+storage such as Amazon S3. The backend stores only the asset metadata and
+retrieval references in MongoDB. This keeps clients lightweight and prevents
+large binary transfers from passing through application servers.
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+## Architecture and Data Boundaries
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+Booking or session creation MUST validate venue availability in PostgreSQL
+before any downstream indexing or search synchronization occurs. Search indexes
+MUST be derived from authoritative data, never the other way around. When a
+feature needs data shape flexibility, the default choice is MongoDB for the
+document record and PostgreSQL for the transactional source of truth.
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+## Governance and Quality Gates
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+The constitution is the highest-level design policy for the repository. Any
+change to these principles or to their scope requires an explicit constitution
+update and a corresponding version bump. Versioning follows semantic rules:
+MAJOR for incompatible governance or principle changes, MINOR for new or
+materially expanded principles or sections, and PATCH for clarifications or
+non-semantic wording changes. All planning and implementation artifacts MUST be
+checked against this constitution before work proceeds. Conflicts with these
+rules block planning until the design is brought back into compliance.
 
-## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
-
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
-
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+**Version**: 1.0.0 | **Ratified**: 2026-05-31 | **Last Amended**: 2026-05-31
