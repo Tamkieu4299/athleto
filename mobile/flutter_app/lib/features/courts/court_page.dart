@@ -10,11 +10,7 @@ class CourtPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final auth = ref.watch(authProvider);
-    final courts = ref.watch(courtsProvider).valueOrNull ?? const [
-      {'name': 'Sunset Park Court', 'sport_type': 'Basketball', 'skill_level': 'Intermediate', 'status': 'open', 'location': {'name': 'Brooklyn, NY'}},
-      {'name': 'Central Courts', 'sport_type': 'Tennis', 'skill_level': 'All levels', 'status': 'open', 'location': {'name': 'Downtown'}},
-      {'name': 'Riverside Arena', 'sport_type': 'Multi-sport', 'skill_level': 'Competitive', 'status': 'maintenance', 'location': {'name': 'Riverside'}},
-    ];
+    final courts = ref.watch(courtsProvider).valueOrNull ?? [];
 
     return ListView(
       padding: const EdgeInsets.all(16),

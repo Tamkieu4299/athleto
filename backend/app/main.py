@@ -19,8 +19,8 @@ logger = logging.getLogger(__name__)
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     configure_logging()
-    AuthService().seed_admin()
     seed_data()
+    AuthService().seed_admin()
 
     # --- Redis: connect and seed slot counters for all sessions ---
     try:

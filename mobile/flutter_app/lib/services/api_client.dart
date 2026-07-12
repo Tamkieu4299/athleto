@@ -22,51 +22,6 @@ class DashboardSummaryData {
     required this.feedItems,
     required this.agenda,
   });
-
-  factory DashboardSummaryData.fallback() {
-    return const DashboardSummaryData(
-      metrics: [
-        {'label': 'Open courts', 'value': '12', 'tone': '#003ec7'},
-        {'label': 'Pending approvals', 'value': '7', 'tone': '#005a3c'},
-        {'label': 'Upcoming classes', 'value': '18', 'tone': '#0d1c2f'},
-      ],
-      courtAvailability: [
-        {'court': 'Court A', 'slots': ['Open', 'Open', 'Booked', 'Booked', 'Open', 'Open', 'Open']},
-        {'court': 'Court B', 'slots': ['Open', 'Pending', 'Pending', 'Booked', 'Open', 'Open', 'Open']},
-        {'court': 'Court C', 'slots': ['Booked', 'Booked', 'Open', 'Open', 'Open', 'Maintenance', 'Open']},
-      ],
-      venues: [
-        {'name': 'Metropolitan Arena', 'courts': 4, 'occupancy': '82%', 'next': 'Training class at 6:00 PM'},
-        {'name': 'Sunset Park Courts', 'courts': 3, 'occupancy': '64%', 'next': 'Open match at 6:30 PM'},
-        {'name': 'Riverside Center', 'courts': 2, 'occupancy': '48%', 'next': 'Approval queue pending'},
-      ],
-      approvals: [
-        {'name': 'Court B / 09:30', 'user': 'Nadia K.', 'status': 'Pending', 'note': 'Tennis · intermediate', 'color': '#003ec7'},
-        {'name': 'Session / 18:00', 'user': 'Leo P.', 'status': 'Approved', 'note': 'Basketball · pro', 'color': '#005a3c'},
-        {'name': 'Class / Sat 10:00', 'user': 'Coach Maya', 'status': 'Pending', 'note': 'Strength training', 'color': '#0d1c2f'},
-      ],
-      classes: [
-        {'title': 'Beginner Fundamentals', 'time': 'Mon 18:00', 'coach': 'Coach Maya', 'seats': '10/12'},
-        {'title': 'Strength Circuit', 'time': 'Wed 19:00', 'coach': 'Coach Ben', 'seats': '8/10'},
-        {'title': 'Advanced Match Play', 'time': 'Sat 10:00', 'coach': 'Coach Leo', 'seats': '6/8'},
-      ],
-      workspaceTree: [
-        {'label': 'Coach Workspace', 'tone': '#003ec7', 'children': ['Training blocks', 'Attendee roster', 'Class approvals']},
-        {'label': 'Venue Workspace', 'tone': '#005a3c', 'children': ['Court inventory', 'Booking calendar', 'Availability sync']},
-        {'label': 'Club Workspace', 'tone': '#0d1c2f', 'children': ['Session feed', 'Chat thread', 'Review history']},
-      ],
-      feedItems: [
-        {'type': 'achievement', 'title': '10K run completed', 'subtitle': 'Daily mission unlocked'},
-        {'type': 'match', 'title': 'Nearby open match', 'subtitle': 'Basketball · Intermediate'},
-      ],
-      agenda: [
-        {'time': '08:00', 'label': 'Sync venue calendars', 'tone': '#003ec7'},
-        {'time': '10:00', 'label': 'Approve pending bookings', 'tone': '#005a3c'},
-        {'time': '13:00', 'label': 'Publish class roster', 'tone': '#0d1c2f'},
-        {'time': '17:00', 'label': 'Review coach workspace', 'tone': '#8a5b00'},
-      ],
-    );
-  }
 }
 
 class AuthSession {
@@ -88,24 +43,20 @@ class ApiClient {
 
   final String baseUrl;
 
-  Future<DashboardSummaryData> loadDashboardSummary() async {
-    try {
-      final json = await _getJson('/api/v1/dashboard/summary');
-      return DashboardSummaryData(
-        metrics: _parseMetrics(json['metrics']),
-        courtAvailability: _parseObjectList(json['court_availability']),
-        venues: _parseObjectList(json['venues']),
-        approvals: _parseObjectList(json['approvals']),
-        classes: _parseObjectList(json['classes']),
-        workspaceTree: _parseObjectList(json['workspace_tree']),
-        feedItems: _parseStringObjectList(json['feed_items']).isNotEmpty
-            ? _parseStringObjectList(json['feed_items'])
-            : DashboardSummaryData.fallback().feedItems,
-        agenda: _parseObjectList(json['agenda']),
-      );
-    } catch (_) {
-      return DashboardSummaryData.fallback();
-    }
+  Future<DashboardSummaryData> loadDashboardSummary(String? token) async {
+    final json = await _getJson('/api/v1/dashboard/summary', headers: {
+      if (token != null) 'Authorization': 'Bearer $token',
+    });
+    return DashboardSummaryData(
+      metrics: _parseMetrics(json['metrics']),
+      courtAvailability: _parseObjectList(json['court_availability']),
+      venues: _parseObjectList(json['venues']),
+      approvals: _parseObjectList(json['approvals']),
+      classes: _parseObjectList(json['classes']),
+      workspaceTree: _parseObjectList(json['workspace_tree']),
+      feedItems: _parseStringObjectList(json['feed_items']),
+      agenda: _parseObjectList(json['agenda']),
+    );
   }
 
   Future<AuthSession> login(String email, String password) async {
@@ -162,10 +113,10 @@ class ApiClient {
     });
   }
 
-  Future<List<Map<String, dynamic>>> loadCourts(String accessToken) async {
-    return _getJsonList('/api/v1/courts', headers: {
-      'Authorization': 'Bearer $accessToken',
-    });
+  Future<List<Map<String, dynamic>>> loadCourts(String? accessToken) async {
+    final headers = <String, String>{};
+    if (accessToken != null) headers['Authorization'] = 'Bearer $accessToken';
+    return _getJsonList('/api/v1/courts', headers: headers);
   }
 
   Future<List<Map<String, dynamic>>> loadVenues(String accessToken) async {
@@ -223,6 +174,126 @@ class ApiClient {
     });
   }
 
+  // --- Venue CRUD ---
+
+  Future<Map<String, dynamic>> createVenue(String accessToken, Map<String, dynamic> payload) async {
+    return _postJson('/api/v1/venues', body: payload, headers: {'Authorization': 'Bearer $accessToken'});
+  }
+
+  Future<Map<String, dynamic>> getVenue(String venueId, String accessToken) async {
+    return _getJson('/api/v1/venues/$venueId', headers: {'Authorization': 'Bearer $accessToken'});
+  }
+
+  Future<Map<String, dynamic>> updateVenue(String venueId, String accessToken, Map<String, dynamic> payload) async {
+    return _putJson('/api/v1/venues/$venueId', body: payload, headers: {'Authorization': 'Bearer $accessToken'});
+  }
+
+  // --- Court CRUD ---
+
+  Future<Map<String, dynamic>> createCourt(String accessToken, Map<String, dynamic> payload) async {
+    return _postJson('/api/v1/courts', body: payload, headers: {'Authorization': 'Bearer $accessToken'});
+  }
+
+  Future<Map<String, dynamic>> getCourt(String courtId, String? accessToken) async {
+    final headers = <String, String>{};
+    if (accessToken != null) headers['Authorization'] = 'Bearer $accessToken';
+    return _getJson('/api/v1/courts/$courtId', headers: headers);
+  }
+
+  Future<Map<String, dynamic>> updateCourt(String courtId, String accessToken, Map<String, dynamic> payload) async {
+    return _putJson('/api/v1/courts/$courtId', body: payload, headers: {'Authorization': 'Bearer $accessToken'});
+  }
+
+  Future<void> deleteCourt(String courtId, String accessToken) async {
+    await _delete('/api/v1/courts/$courtId', headers: {'Authorization': 'Bearer $accessToken'});
+  }
+
+  Future<Map<String, dynamic>> getCourtAvailability(String courtId, String date, String accessToken) async {
+    return _getJson('/api/v1/courts/$courtId/availability?date=$date', headers: {'Authorization': 'Bearer $accessToken'});
+  }
+
+  // --- Manager ---
+
+  Future<List<Map<String, dynamic>>> getManagedVenues(String accessToken) async {
+    return _getJsonList('/api/v1/manager/venues', headers: {'Authorization': 'Bearer $accessToken'});
+  }
+
+  Future<Map<String, dynamic>> getManagerStats(String accessToken) async {
+    return _getJson('/api/v1/manager/stats', headers: {'Authorization': 'Bearer $accessToken'});
+  }
+
+  // --- Court blocks ---
+
+  Future<Map<String, dynamic>> createCourtBlock(String courtId, String accessToken, Map<String, dynamic> payload) async {
+    return _postJson('/api/v1/courts/$courtId/blocks', body: payload, headers: {'Authorization': 'Bearer $accessToken'});
+  }
+
+  Future<List<Map<String, dynamic>>> listCourtBlocks(String courtId, String accessToken) async {
+    return _getJsonList('/api/v1/courts/$courtId/blocks', headers: {'Authorization': 'Bearer $accessToken'});
+  }
+
+  Future<void> deleteCourtBlock(String courtId, String blockId, String accessToken) async {
+    await _delete('/api/v1/courts/$courtId/blocks/$blockId', headers: {'Authorization': 'Bearer $accessToken'});
+  }
+
+  // --- Court bookings (manager) ---
+
+  Future<List<Map<String, dynamic>>> getCourtBookings(String courtId, String accessToken) async {
+    return _getJsonList('/api/v1/bookings/court/$courtId', headers: {'Authorization': 'Bearer $accessToken'});
+  }
+
+  Future<Map<String, dynamic>> updateBookingStatus(String bookingId, String status, String accessToken) async {
+    return _putJson('/api/v1/bookings/$bookingId/status', body: {'status': status}, headers: {'Authorization': 'Bearer $accessToken'});
+  }
+
+  // --- Court posts ---
+
+  Future<Map<String, dynamic>> createCourtPost(String courtId, String accessToken, Map<String, dynamic> payload) async {
+    return _postJson('/api/v1/courts/$courtId/posts', body: payload, headers: {'Authorization': 'Bearer $accessToken'});
+  }
+
+  Future<List<Map<String, dynamic>>> listCourtPosts(String courtId, String? accessToken) async {
+    final headers = <String, String>{};
+    if (accessToken != null) headers['Authorization'] = 'Bearer $accessToken';
+    return _getJsonList('/api/v1/courts/$courtId/posts', headers: headers);
+  }
+
+  // --- Search ---
+
+  Future<List<Map<String, dynamic>>> searchCourts(String accessToken, {required double lat, required double lon, double radiusKm = 10, String? sport, String? surface, double? maxPrice, bool? openNow}) async {
+    final params = <String, String>{
+      'lat': lat.toString(),
+      'lon': lon.toString(),
+      'radius_km': radiusKm.toString(),
+    };
+    if (sport != null) params['sport'] = sport;
+    if (surface != null) params['surface'] = surface;
+    if (maxPrice != null) params['max_price'] = maxPrice.toString();
+    if (openNow == true) params['open_now'] = 'true';
+    final qs = params.entries.map((e) => '${e.key}=${e.value}').join('&');
+    return _getJsonList('/api/v1/search?$qs', headers: {'Authorization': 'Bearer $accessToken'});
+  }
+
+  // --- Register with role ---
+
+  Future<AuthSession> registerWithRole(String email, String password, String displayName, {String? phoneNumber, String? role}) async {
+    final result = await _postJson(
+      '/api/v1/auth/register',
+      body: {
+        'email': email,
+        'password': password,
+        'display_name': displayName,
+        if (phoneNumber != null) 'phone_number': phoneNumber,
+        if (role != null) 'role': role,
+      },
+    );
+    return AuthSession(
+      accessToken: result['access_token'] as String,
+      user: Map<String, dynamic>.from(result['user'] as Map),
+      profile: result['profile'] == null ? null : Map<String, dynamic>.from(result['profile'] as Map),
+    );
+  }
+
   Future<Map<String, dynamic>> _getJson(String path, {Map<String, String>? headers}) async {
     final response = await http.get(Uri.parse('$baseUrl$path'), headers: {
       'Accept': 'application/json',
@@ -259,6 +330,127 @@ class ApiClient {
     return decoded.whereType<Map>().map((item) => item.map((key, value) => MapEntry(key.toString(), value))).toList();
   }
 
+  Future<Map<String, dynamic>> _putJson(String path, {required Map<String, dynamic> body, Map<String, String>? headers}) async {
+    final response = await http.put(
+      Uri.parse('$baseUrl$path'),
+      headers: {
+        'Accept': 'application/json',
+        'Content-Type': 'application/json',
+        ...?headers,
+      },
+      body: jsonEncode(body),
+    );
+    _ensureSuccess(response);
+    return jsonDecode(response.body) as Map<String, dynamic>;
+  }
+
+  Future<void> _delete(String path, {Map<String, String>? headers}) async {
+    final response = await http.delete(Uri.parse('$baseUrl$path'), headers: {
+      'Accept': 'application/json',
+      ...?headers,
+    });
+    _ensureSuccess(response);
+  }
+
+  Future<http.MultipartRequest> _multipartRequest(String method, String path, {Map<String, String>? headers}) async {
+    final request = http.MultipartRequest(method, Uri.parse('$baseUrl$path'));
+    if (headers != null) request.headers.addAll(headers);
+    return request;
+  }
+
+  // --- Image upload ---
+
+  Future<Map<String, dynamic>> presignUpload(String accessToken, String filename, String contentType) async {
+    return _postJson('/api/v1/media/presign', body: {'filename': filename, 'content_type': contentType}, headers: {'Authorization': 'Bearer $accessToken'});
+  }
+
+  Future<Map<String, dynamic>> uploadFile(String accessToken, String filePath) async {
+    final request = await _multipartRequest('POST', '/api/v1/media/upload', headers: {'Authorization': 'Bearer $accessToken'});
+    final file = await http.MultipartFile.fromPath('file', filePath);
+    request.files.add(file);
+    final streamed = await request.send();
+    final response = await http.Response.fromStream(streamed);
+    _ensureSuccess(response);
+    return jsonDecode(response.body) as Map<String, dynamic>;
+  }
+
+  Future<Map<String, dynamic>> addVenueImage(String venueId, String accessToken, Map<String, dynamic> payload) async {
+    return _postJson('/api/v1/venues/$venueId/images', body: payload, headers: {'Authorization': 'Bearer $accessToken'});
+  }
+
+  Future<void> deleteVenueImage(String venueId, String assetId, String accessToken) async {
+    await _delete('/api/v1/venues/$venueId/images/$assetId', headers: {'Authorization': 'Bearer $accessToken'});
+  }
+
+  Future<Map<String, dynamic>> addCourtImage(String courtId, String accessToken, Map<String, dynamic> payload) async {
+    return _postJson('/api/v1/courts/$courtId/images', body: payload, headers: {'Authorization': 'Bearer $accessToken'});
+  }
+
+  Future<void> deleteCourtImage(String courtId, String assetId, String accessToken) async {
+    await _delete('/api/v1/courts/$courtId/images/$assetId', headers: {'Authorization': 'Bearer $accessToken'});
+  }
+
+  // --- Public user profile ---
+
+  Future<Map<String, dynamic>> getPublicProfile(String userId) async {
+    return _getJson('/api/v1/users/$userId/public-profile');
+  }
+
+  Future<Map<String, dynamic>> getFullProfile(String accessToken) async {
+    return _getJson('/api/v1/users/me/full-profile', headers: {'Authorization': 'Bearer $accessToken'});
+  }
+
+  // --- My / Hosted sessions ---
+
+  Future<List<Map<String, dynamic>>> getMySessions(String accessToken) async {
+    return _getJsonList('/api/v1/sessions/my', headers: {'Authorization': 'Bearer $accessToken'});
+  }
+
+  Future<List<Map<String, dynamic>>> getHostedSessions(String accessToken) async {
+    return _getJsonList('/api/v1/sessions/hosted', headers: {'Authorization': 'Bearer $accessToken'});
+  }
+
+  Future<Map<String, dynamic>> updateParticipantStatus(String sessionId, String userId, String status, String accessToken) async {
+    return _putJson(
+      '/api/v1/sessions/$sessionId/participants/$userId/status',
+      body: {'status': status},
+      headers: {'Authorization': 'Bearer $accessToken'},
+    );
+  }
+
+  // --- Court reviews ---
+
+  Future<Map<String, dynamic>> createCourtReview(String courtId, String accessToken, Map<String, dynamic> payload) async {
+    return _postJson('/api/v1/courts/$courtId/reviews', body: payload, headers: {'Authorization': 'Bearer $accessToken'});
+  }
+
+  Future<Map<String, dynamic>> listCourtReviews(String courtId) async {
+    return _getJson('/api/v1/courts/$courtId/reviews');
+  }
+
+  Future<List<Map<String, dynamic>>> listMyReviews(String accessToken) async {
+    return _getJsonList('/api/v1/reviews/me', headers: {'Authorization': 'Bearer $accessToken'});
+  }
+
+  // --- Notifications ---
+
+  Future<void> registerFCMToken(String accessToken, String fcmToken) async {
+    await _postJson('/api/v1/notifications/register', body: {'fcm_token': fcmToken}, headers: {'Authorization': 'Bearer $accessToken'});
+  }
+
+  Future<Map<String, dynamic>> listNotifications(String accessToken, {bool unreadOnly = false}) async {
+    final qs = unreadOnly ? '?unread_only=true' : '';
+    return _getJson('/api/v1/notifications$qs', headers: {'Authorization': 'Bearer $accessToken'});
+  }
+
+  Future<void> markNotificationRead(String notificationId, String accessToken) async {
+    await _putJson('/api/v1/notifications/$notificationId/read', body: {}, headers: {'Authorization': 'Bearer $accessToken'});
+  }
+
+  Future<void> markAllNotificationsRead(String accessToken) async {
+    await _putJson('/api/v1/notifications/read-all', body: {}, headers: {'Authorization': 'Bearer $accessToken'});
+  }
+
   void _ensureSuccess(http.Response response) {
     if (response.statusCode >= 200 && response.statusCode < 300) {
       return;
@@ -268,7 +460,7 @@ class ApiClient {
 
   List<Map<String, String>> _parseMetrics(dynamic raw) {
     if (raw is! List) {
-      return DashboardSummaryData.fallback().metrics;
+      return <Map<String, String>>[];
     }
     return raw
         .whereType<Map>()

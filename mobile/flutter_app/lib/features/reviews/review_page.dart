@@ -8,26 +8,51 @@ class ReviewPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final reviews = ref.watch(reviewsProvider).valueOrNull ?? const [
-      {'comment': 'Great host, clear communication', 'rating': 5},
-      {'comment': 'Strong pace and fair play', 'rating': 5},
-      {'comment': 'Best class scheduling', 'rating': 4},
-    ];
+    final reviewsAsync = ref.watch(reviewsProvider);
+    final reviews = reviewsAsync.valueOrNull ?? [];
 
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        _Header(),
+        const _Header(),
         const SizedBox(height: 16),
-        ...reviews.map(
-          (review) => Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: _ReviewCard(
-              title: review['comment']?.toString() ?? 'Review',
-              meta: '${review['rating']?.toString() ?? '0'} star review',
+        if (reviews.isEmpty)
+          Container(
+            padding: const EdgeInsets.all(32),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: const Color(0xFFE0E3E5)),
+            ),
+            child: Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.rate_review_outlined, size: 48, color: Colors.grey[400]),
+                  const SizedBox(height: 12),
+                  Text(
+                    'No reviews yet',
+                    style: TextStyle(color: Colors.grey[600], fontWeight: FontWeight.w600),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Reviews from your sessions will appear here.',
+                    style: TextStyle(color: Colors.grey[500], fontSize: 13),
+                  ),
+                ],
+              ),
+            ),
+          )
+        else
+          ...reviews.map(
+            (review) => Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: _ReviewCard(
+                title: review['comment']?.toString() ?? 'Review',
+                meta: '${review['rating']?.toString() ?? '0'} star review',
+              ),
             ),
           ),
-        ),
       ],
     );
   }

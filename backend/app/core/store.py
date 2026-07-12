@@ -19,6 +19,11 @@ class AppStore:
     classes: dict[str, dict] = field(default_factory=dict)
     search_index: dict[str, list[dict]] = field(default_factory=lambda: defaultdict(list))
     counters: dict[str, int] = field(default_factory=lambda: defaultdict(int))
+    venue_managers: dict[str, dict] = field(default_factory=dict)
+    court_blocks: dict[str, dict] = field(default_factory=dict)
+    court_posts: dict[str, list[dict]] = field(default_factory=lambda: defaultdict(list))
+    court_reviews: dict[str, list[dict]] = field(default_factory=lambda: defaultdict(list))
+    notifications: dict[str, list[dict]] = field(default_factory=lambda: defaultdict(list))
 
     def next_id(self, prefix: str) -> str:
         self.counters[prefix] += 1

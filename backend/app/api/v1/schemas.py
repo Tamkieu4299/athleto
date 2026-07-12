@@ -35,6 +35,7 @@ class Role(str, Enum):
     standard_user = "standard_user"
     coach = "coach"
     venue_owner = "venue_owner"
+    court_manager = "court_manager"
 
 
 class RegisterRequest(BaseModel):
@@ -42,6 +43,7 @@ class RegisterRequest(BaseModel):
     password: str
     phone_number: str | None = None
     display_name: str
+    role: Role | None = None
 
 
 class LoginRequest(BaseModel):
@@ -169,6 +171,10 @@ class SearchRequest(BaseModel):
     radius_km: float = 10
     sport: str | None = None
     level: str | None = None
+    surface: str | None = None
+    min_price: float | None = None
+    max_price: float | None = None
+    open_now: bool | None = None
 
 
 class SearchResult(BaseModel):
@@ -177,9 +183,12 @@ class SearchResult(BaseModel):
     title: str | None = None
     sport_type: str | None = None
     skill_level: str | None = None
+    surface_type: str | None = None
+    price_per_hour: float | None = None
     location: dict[str, Any] | None = None
     description: str | None = None
     distance_km: float | None = None
+    status: str | None = None
 
 
 class VenueCreateRequest(BaseModel):
@@ -187,6 +196,18 @@ class VenueCreateRequest(BaseModel):
     address: str
     location: dict[str, Any]
     contact_phone: str | None = None
+    description: str | None = None
+    website: str | None = None
+
+
+class VenueUpdateRequest(BaseModel):
+    name: str | None = None
+    address: str | None = None
+    location: dict[str, Any] | None = None
+    contact_phone: str | None = None
+    description: str | None = None
+    website: str | None = None
+    status: str | None = None
 
 
 class VenueResponse(BaseModel):
@@ -197,6 +218,9 @@ class VenueResponse(BaseModel):
     location: dict[str, Any]
     contact_phone: str | None = None
     status: str
+    description: str | None = None
+    images: list[dict[str, Any]] = Field(default_factory=list)
+    website: str | None = None
 
 
 class CourtCreateRequest(BaseModel):
@@ -206,6 +230,25 @@ class CourtCreateRequest(BaseModel):
     surface_type: str | None = None
     skill_level: str
     location: dict[str, Any]
+    description: str | None = None
+    price_per_hour: float | None = None
+    phone: str | None = None
+    opening_hours: dict[str, Any] = Field(default_factory=dict)
+    booking_slot_minutes: int = 60
+
+
+class CourtUpdateRequest(BaseModel):
+    name: str | None = None
+    sport_type: str | None = None
+    surface_type: str | None = None
+    skill_level: str | None = None
+    status: str | None = None
+    location: dict[str, Any] | None = None
+    description: str | None = None
+    price_per_hour: float | None = None
+    phone: str | None = None
+    opening_hours: dict[str, Any] | None = None
+    booking_slot_minutes: int | None = None
 
 
 class CourtResponse(BaseModel):
@@ -217,12 +260,28 @@ class CourtResponse(BaseModel):
     skill_level: str
     status: str
     location: dict[str, Any]
+    description: str | None = None
+    images: list[dict[str, Any]] = Field(default_factory=list)
+    price_per_hour: float | None = None
+    phone: str | None = None
+    opening_hours: dict[str, Any] = Field(default_factory=dict)
+    booking_slot_minutes: int = 60
+    venue: dict[str, Any] | None = None
 
 
 class BookingCreateRequest(BaseModel):
     court_id: str
     start_time: datetime
     end_time: datetime
+
+
+class CourtBookingCreateRequest(BaseModel):
+    start_time: datetime
+    end_time: datetime
+
+
+class BookingStatusUpdateRequest(BaseModel):
+    status: str
 
 
 class BookingResponse(BaseModel):
@@ -367,3 +426,128 @@ class TransactionStatusResponse(BaseModel):
     failure_reason: str | None = None
     created_at: str
     updated_at: str
+
+
+class AvailabilitySlot(BaseModel):
+    start: str
+    end: str
+    status: str
+    booking_id: str | None = None
+    reason: str | None = None
+
+
+class AvailabilityResponse(BaseModel):
+    court_id: str
+    date: str
+    slot_minutes: int
+    slots: list[AvailabilitySlot]
+
+
+class CourtBlockCreateRequest(BaseModel):
+    start_time: datetime
+    end_time: datetime
+    reason: str
+    note: str | None = None
+
+
+class CourtBlockResponse(BaseModel):
+    id: str
+    court_id: str
+    start_time: datetime
+    end_time: datetime
+    reason: str
+    note: str | None = None
+    created_by: str
+    created_at: datetime
+
+
+class CourtPostCreateRequest(BaseModel):
+    title: str
+    body: str
+    image_url: str | None = None
+
+
+class CourtPostResponse(BaseModel):
+    id: str
+    court_id: str
+    author_user_id: str
+    title: str
+    body: str
+    image_url: str | None = None
+    published_at: datetime
+    created_at: datetime
+
+
+class ManagerStatsResponse(BaseModel):
+    total_venues: int
+    total_courts: int
+    upcoming_bookings: int
+    pending_confirmations: int
+
+
+class VenueManagerResponse(BaseModel):
+    id: str
+    user_id: str
+    venue_id: str
+    role: str
+    granted_at: datetime
+
+
+class ImageRegisterRequest(BaseModel):
+    asset_id: str
+    url: str
+    alt: str | None = None
+    sort_order: int = 0
+
+
+class ImageResponse(BaseModel):
+    asset_id: str
+    url: str
+    alt: str | None = None
+    sort_order: int = 0
+
+
+class CourtReviewCreateRequest(BaseModel):
+    booking_id: str
+    rating: int = Field(ge=1, le=5)
+    comment: str | None = None
+
+
+class CourtReviewResponse(BaseModel):
+    id: str
+    court_id: str
+    user_id: str
+    booking_id: str
+    rating: int
+    comment: str | None = None
+    created_at: datetime
+
+
+class CourtReviewsListResponse(BaseModel):
+    avg_rating: float
+    review_count: int
+    reviews: list[CourtReviewResponse]
+
+
+class RegisterFCMTokenRequest(BaseModel):
+    fcm_token: str
+    platform: str | None = None
+
+
+class ParticipantStatusUpdateRequest(BaseModel):
+    status: JoinStatus
+
+
+class NotificationResponse(BaseModel):
+    id: str
+    type: str
+    title: str
+    body: str
+    data: dict[str, Any] = Field(default_factory=dict)
+    read: bool
+    created_at: datetime
+
+
+class NotificationsListResponse(BaseModel):
+    notifications: list[NotificationResponse]
+    unread_count: int

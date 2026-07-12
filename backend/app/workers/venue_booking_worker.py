@@ -116,3 +116,36 @@ class VenueBookingWorker(BaseWorker):
             )
             await produce(VENUE_CONFIRMED_TOPIC, court_id, confirmed_evt.model_dump())
             logger.info("Venue booking confirmed: tracking_id=%s court=%s user=%s", tracking_id, court_id, user_id)
+
+            # --- Dispatch notifications ---
+            try:
+                from app.core.store import store
+                from app.services.notification_service import NotificationService
+
+                notif_service = NotificationService()
+                court = store.courts.get(court_id, {})
+                court_name = court.get("name", "Court")
+
+                # Notify the player
+                notif_service.create_notification(
+                    user_id=user_id,
+                    notif_type="booking_confirmed",
+                    title="Booking Confirmed",
+                    body=f"Your booking at {court_name} is confirmed.",
+                    data={"booking_id": inserted[0], "court_id": court_id, "start_time": str(start_time), "end_time": str(end_time)},
+                )
+
+                # Notify the court manager (venue owner)
+                venue_id = court.get("venue_id", "")
+                venue = store.venues.get(venue_id, {})
+                manager_id = venue.get("owner_user_id", "")
+                if manager_id and manager_id != user_id:
+                    notif_service.create_notification(
+                        user_id=manager_id,
+                        notif_type="new_booking",
+                        title="New Booking",
+                        body=f"New booking at {court_name} on {str(start_time)[:10]}.",
+                        data={"booking_id": inserted[0], "court_id": court_id, "player_id": user_id, "start_time": str(start_time)},
+                    )
+            except Exception as exc:
+                logger.warning("Failed to dispatch booking notifications: %s", exc)

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../shared/login_dialog.dart';
 import '../../state/app_state.dart';
+import '../notifications/notifications_page.dart';
 
 class HostPage extends ConsumerStatefulWidget {
   const HostPage({super.key});
@@ -24,10 +25,10 @@ class _HostPageState extends ConsumerState<HostPage> {
       final apiClient = ref.read(apiClientProvider);
       final token = auth.accessToken;
 
-      if (token == null || token == 'local-demo-token') {
+      if (token == null) {
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Demo match created locally')),
+          const SnackBar(content: Text('Please sign in first')),
         );
         Navigator.of(context).maybePop();
         return;
@@ -89,7 +90,11 @@ class _HostPageState extends ConsumerState<HostPage> {
         title: const Text('Host a Match'),
         actions: [
           IconButton(
-            onPressed: () {},
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const NotificationsPage()),
+              );
+            },
             icon: const Icon(Icons.notifications_outlined),
           ),
         ],

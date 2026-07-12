@@ -11,6 +11,21 @@ dist/
 build/
 coverage/
 backend/.venv/
+uploads/
 mobile/flutter_app/build/
 web/dashboard/dist/
 
+# Flutter / Dart
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+*.iml
+
+# iOS / macOS
+mobile/flutter_app/ios/Pods/
+mobile/flutter_app/ios/.symlinks/
+mobile/flutter_app/macos/Pods/
+
+# Generated plugin registrants (regenerated on flutter pub get)
+mobile/flutter_app/windows/flutter/generated_plugin_registrant.cc
+mobile/flutter_app/windows/flutter/generated_plugins.cmake

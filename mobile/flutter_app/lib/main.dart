@@ -1,19 +1,26 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'features/auth/auth_controller.dart';
 import 'features/auth/auth_page.dart';
 import 'features/bookings/booking_page.dart';
+import 'features/chat/chat_page.dart';
 import 'features/feed/feed_widget.dart';
+import 'features/host/host_dashboard.dart';
 import 'features/host/host_page.dart';
+import 'features/manager/my_courts_page.dart';
+import 'features/notifications/notifications_page.dart';
 import 'features/profile/profile_page.dart';
 import 'features/search/search_page.dart';
+import 'features/upcoming/upcoming_page.dart';
 import 'services/api_client.dart';
 import 'shared/login_dialog.dart';
+import 'shared/notification_scheduler.dart';
 import 'state/app_state.dart';
 
-import 'features/chat/chat_page.dart';
-
-void main() {
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await NotificationScheduler.initialize();
   runApp(const ProviderScope(child: SportsApp()));
 }
 
@@ -22,7 +29,7 @@ class SportsApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final isBusy = ref.watch(appLoadingProvider) || ref.watch(dashboardSummaryProvider).isLoading || ref.watch(authProvider).isBusy;
+    final isBusy = ref.watch(appLoadingProvider) || ref.watch(authProvider).isBusy;
     return MaterialApp(
       title: 'Sports Social',
       debugShowCheckedModeBanner: false,
@@ -108,8 +115,41 @@ class Shell extends ConsumerWidget {
     final tab = ref.watch(appTabProvider);
     final auth = ref.watch(authProvider);
     final summaryAsync = ref.watch(dashboardSummaryProvider);
-    final summary = summaryAsync.value ?? DashboardSummaryData.fallback();
+    final summary = summaryAsync.valueOrNull;
 
+    if (summary == null && !auth.isAuthenticated) {
+      return _buildBody(context, ref, auth, const DashboardSummaryData(
+        metrics: [], courtAvailability: [], venues: [], approvals: [],
+        classes: [], workspaceTree: [], feedItems: [], agenda: [],
+      ), tab);
+    }
+
+    if (summary == null) {
+      return Scaffold(
+        body: Center(
+          child: summaryAsync.hasError
+              ? Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.cloud_off, size: 48, color: Color(0xFF515F74)),
+                    const SizedBox(height: 12),
+                    Text('Could not load dashboard', style: TextStyle(color: Colors.grey[600])),
+                    const SizedBox(height: 8),
+                    FilledButton(
+                      onPressed: () => ref.invalidate(dashboardSummaryProvider),
+                      child: const Text('Retry'),
+                    ),
+                  ],
+                )
+              : const CircularProgressIndicator(),
+        ),
+      );
+    }
+
+    return _buildBody(context, ref, auth, summary, tab);
+  }
+
+  Widget _buildBody(BuildContext context, WidgetRef ref, AuthController auth, DashboardSummaryData summary, int tab) {
     final feed = summary.feedItems;
     final nearbyCourts = summary.courtAvailability
         .map(
@@ -143,6 +183,7 @@ class Shell extends ConsumerWidget {
         )
         .toList();
     final profileMetrics = summary.metrics;
+    final isManager = auth.isManager;
 
     final pages = <Widget>[
       FeedWidget(items: feed),
@@ -151,19 +192,51 @@ class Shell extends ConsumerWidget {
         popularSessions: popularSessions,
       ),
       const ChatPage(),
-      BookingPage(bookings: bookings),
+      const UpcomingPage(),
+      if (isManager) ...[
+        const MyCourtsPage(),
+        BookingPage(bookings: bookings),
+      ] else ...[
+        BookingPage(bookings: bookings),
+      ],
       ProfilePage(
         profile: auth.profile,
         metrics: profileMetrics,
       ),
     ];
-    final selectedNavIndex = tab >= 3 ? tab + 1 : tab;
+
+    final navDestinations = isManager
+        ? const [
+            NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'Home'),
+            NavigationDestination(icon: Icon(Icons.explore_outlined), selectedIcon: Icon(Icons.explore), label: 'Explore'),
+            NavigationDestination(icon: Icon(Icons.chat_bubble_outline), selectedIcon: Icon(Icons.chat_bubble), label: 'Chat'),
+            NavigationDestination(icon: Icon(Icons.event_outlined), selectedIcon: Icon(Icons.event), label: 'Upcoming'),
+            NavigationDestination(icon: Icon(Icons.storefront_outlined), selectedIcon: Icon(Icons.storefront), label: 'My Courts'),
+            NavigationDestination(icon: Icon(Icons.event_available_outlined), selectedIcon: Icon(Icons.event_available), label: 'Bookings'),
+            NavigationDestination(icon: Icon(Icons.person_outline), selectedIcon: Icon(Icons.person), label: 'Profile'),
+          ]
+        : const [
+            NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'Home'),
+            NavigationDestination(icon: Icon(Icons.explore_outlined), selectedIcon: Icon(Icons.explore), label: 'Explore'),
+            NavigationDestination(icon: Icon(Icons.chat_bubble_outline), selectedIcon: Icon(Icons.chat_bubble), label: 'Chat'),
+            NavigationDestination(icon: Icon(Icons.event_outlined), selectedIcon: Icon(Icons.event), label: 'Upcoming'),
+            NavigationDestination(icon: Icon(Icons.event_available_outlined), selectedIcon: Icon(Icons.event_available), label: 'Bookings'),
+            NavigationDestination(icon: Icon(Icons.person_outline), selectedIcon: Icon(Icons.person), label: 'Profile'),
+          ];
 
     return Scaffold(
       appBar: AppBar(
         title: const Text('Athleto'),
         actions: auth.isAuthenticated
             ? [
+                IconButton(
+                  onPressed: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(builder: (_) => const NotificationsPage()),
+                    );
+                  },
+                  icon: const Icon(Icons.notifications_outlined),
+                ),
                 TextButton(
                   onPressed: auth.signOut,
                   child: const Text('Sign out'),
@@ -189,7 +262,7 @@ class Shell extends ConsumerWidget {
           }
           Navigator.of(context).push(
             MaterialPageRoute<void>(
-              builder: (_) => const HostPage(),
+              builder: (_) => isManager ? const HostDashboard() : const HostPage(),
             ),
           );
         },
@@ -197,35 +270,16 @@ class Shell extends ConsumerWidget {
         child: const Icon(Icons.add, color: Colors.white),
       ),
       bottomNavigationBar: NavigationBar(
-        selectedIndex: selectedNavIndex,
+        selectedIndex: tab,
         onDestinationSelected: (value) {
-          if (value == 3) {
-            if (!auth.isAuthenticated) {
-              showLoginRequiredDialog(context);
-              return;
-            }
-            Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => const HostPage(),
-              ),
-            );
-            return;
-          }
-          final requestedTab = value < 3 ? value : value - 1;
-          if (requestedTab >= 3 && !auth.isAuthenticated) {
+          if (value >= pages.length) return;
+          if (value >= 3 && !auth.isAuthenticated) {
             showLoginRequiredDialog(context);
             return;
           }
-          ref.read(appTabProvider.notifier).state = requestedTab;
+          ref.read(appTabProvider.notifier).state = value;
         },
-        destinations: const [
-          NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'Home'),
-          NavigationDestination(icon: Icon(Icons.explore_outlined), selectedIcon: Icon(Icons.explore), label: 'Explore'),
-          NavigationDestination(icon: Icon(Icons.chat_bubble_outline), selectedIcon: Icon(Icons.chat_bubble), label: 'Chat'),
-          NavigationDestination(icon: Icon(Icons.add_circle_outline), selectedIcon: Icon(Icons.add_circle), label: 'Host'),
-          NavigationDestination(icon: Icon(Icons.event_available_outlined), selectedIcon: Icon(Icons.event_available), label: 'Bookings'),
-          NavigationDestination(icon: Icon(Icons.person_outline), selectedIcon: Icon(Icons.person), label: 'Profile'),
-        ],
+        destinations: navDestinations,
       ),
     );
   }

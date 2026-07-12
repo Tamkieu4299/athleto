@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Athleto - Host a Match</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      display: inline-block;
+      line-height: 1;
+      text-transform: none;
+      letter-spacing: normal;
+      word-wrap: normal;
+      white-space: nowrap;
+      direction: ltr;
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.7);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 4px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #c3c5d9;
+      border-radius: 10px;
+    }
+  </style>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-variant": "#e0e3e5",
+            "inverse-primary": "#b7c4ff",
+            "surface-container-low": "#f2f4f6",
+            "outline": "#737688",
+            "primary": "#003ec7",
+            "on-secondary": "#ffffff",
+            "on-secondary-fixed": "#0d1c2f",
+            "on-tertiary": "#ffffff",
+            "secondary": "#515f74",
+            "surface-bright": "#f7f9fb",
+            "on-surface-variant": "#434656",
+            "on-secondary-fixed-variant": "#3a485c",
+            "tertiary-container": "#007550",
+            "tertiary": "#005a3c",
+            "on-primary": "#ffffff",
+            "secondary-container": "#d5e3fd",
+            "secondary-fixed-dim": "#b9c7e0",
+            "surface": "#f7f9fb",
+            "on-tertiary-fixed-variant": "#005236",
+            "tertiary-fixed": "#6ffbbe",
+            "secondary-fixed": "#d5e3fd",
+            "outline-variant": "#c3c5d9",
+            "on-tertiary-container": "#72fec0",
+            "surface-container-high": "#e6e8ea",
+            "tertiary-fixed-dim": "#4edea3",
+            "on-background": "#191c1e",
+            "on-primary-container": "#dfe3ff",
+            "on-primary-fixed-variant": "#0038b6",
+            "on-tertiary-fixed": "#002113",
+            "inverse-on-surface": "#eff1f3",
+            "error-container": "#ffdad6",
+            "primary-fixed-dim": "#b7c4ff",
+            "surface-container-highest": "#e0e3e5",
+            "on-primary-fixed": "#001452",
+            "surface-dim": "#d8dadc",
+            "on-error": "#ffffff",
+            "surface-tint": "#004ced",
+            "surface-container": "#eceef0",
+            "error": "#ba1a1a",
+            "on-surface": "#191c1e",
+            "inverse-surface": "#2d3133",
+            "primary-fixed": "#dde1ff",
+            "on-error-container": "#93000a",
+            "primary-container": "#0052ff",
+            "background": "#f7f9fb",
+            "on-secondary-container": "#57657b",
+            "surface-container-lowest": "#ffffff"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "base": "8px",
+            "gutter": "20px",
+            "xs": "4px",
+            "sm": "12px",
+            "container-max": "1280px",
+            "xl": "64px",
+            "md": "24px",
+            "lg": "40px"
+          },
+          "fontFamily": {
+            "label-bold": ["Inter"],
+            "body-lg": ["Inter"],
+            "display-lg-mobile": ["Montserrat"],
+            "display-lg": ["Montserrat"],
+            "label-sm": ["Inter"],
+            "headline-sm": ["Montserrat"],
+            "headline-md": ["Montserrat"],
+            "body-md": ["Inter"]
+          },
+          "fontSize": {
+            "label-bold": ["14px", { "lineHeight": "20px", "letterSpacing": "0.05em", "fontWeight": "600" }],
+            "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }],
+            "display-lg-mobile": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "800" }],
+            "display-lg": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "800" }],
+            "label-sm": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "700" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "700" }],
+            "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }]
+          }
+        },
+      },
+    }
+  </script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background font-body-md custom-scrollbar overflow-x-hidden">
+<!-- TopAppBar -->
+<header class="fixed top-0 w-full z-50 shadow-sm dark:shadow-none bg-surface dark:bg-background flex justify-between items-center px-gutter h-16">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full overflow-hidden border-2 border-primary/20">
+<img class="w-full h-full object-cover" data-alt="A professional headshot of a fit, athletic individual smiling confidently. The image has a clean, high-key studio lighting that emphasizes a modern light-mode aesthetic. The background is a soft, blurred slate gray, maintaining focus on the subject. The overall mood is approachable, energetic, and high-performance, fitting the Athleto brand identity." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAY-OiKS_rvHLUA0lKx6UpUfmBDNqoe4ir_s789mhL_Yu2gjoX0ErSyQzR1tgKVGhdrCi5EiR2EVO67Jegvwo35PPu1Kf6RXMWBOgsdRJHPTFP4ccSbmuxSuQOEyn9iJJSkwsirjs4Oc6lhFxwqRHY3AQ-NsVlOEzdQMg1TXYFge4Oebb_Zza4jv62T8dX3CucrN0b8eavO3RLhDtqZsBvXjP3bOMNyyOfPj4SA0hXHpwXrcAz3cwB0bc2615-nVh9Si5JG122pE6Fe"/>
+</div>
+<span class="font-display-lg-mobile text-display-lg-mobile font-extrabold text-primary dark:text-inverse-primary tracking-tighter">Athleto</span>
+</div>
+<div class="flex items-center gap-4">
+<button class="material-symbols-outlined p-2 rounded-full hover:bg-surface-container-high transition-colors text-primary active:scale-95 duration-150" data-icon="notifications">notifications</button>
+</div>
+</header>
+<main class="pt-24 pb-32 px-gutter max-w-container-max mx-auto">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-lg">
+<!-- Form Section -->
+<section class="lg:col-span-7 space-y-md">
+<div class="space-y-2">
+<h1 class="font-headline-md text-headline-md text-primary">Host a New Match</h1>
+<p class="text-secondary font-body-md">Fill in the details to rally your community and start the competition.</p>
+</div>
+<form class="space-y-sm bg-surface-container-lowest p-md rounded-xl border border-outline-variant shadow-sm">
+<!-- Sport Selection -->
+<div class="space-y-xs">
+<label class="font-label-bold text-label-bold text-on-surface-variant block">SELECT SPORT</label>
+<div class="grid grid-cols-3 sm:grid-cols-5 gap-xs">
+<button class="flex flex-col items-center justify-center p-sm border-2 border-primary bg-primary/5 rounded-xl transition-all active:scale-95" type="button">
+<span class="material-symbols-outlined text-primary mb-1" data-icon="sports_soccer">sports_soccer</span>
+<span class="font-label-sm text-label-sm text-primary">Soccer</span>
+</button>
+<button class="flex flex-col items-center justify-center p-sm border-2 border-outline-variant rounded-xl hover:border-primary/50 transition-all active:scale-95" type="button">
+<span class="material-symbols-outlined text-secondary mb-1" data-icon="sports_basketball">sports_basketball</span>
+<span class="font-label-sm text-label-sm text-secondary">Hoops</span>
+</button>
+<button class="flex flex-col items-center justify-center p-sm border-2 border-outline-variant rounded-xl hover:border-primary/50 transition-all active:scale-95" type="button">
+<span class="material-symbols-outlined text-secondary mb-1" data-icon="sports_tennis">sports_tennis</span>
+<span class="font-label-sm text-label-sm text-secondary">Tennis</span>
+</button>
+<button class="flex flex-col items-center justify-center p-sm border-2 border-outline-variant rounded-xl hover:border-primary/50 transition-all active:scale-95" type="button">
+<span class="material-symbols-outlined text-secondary mb-1" data-icon="fitness_center">fitness_center</span>
+<span class="font-label-sm text-label-sm text-secondary">Gym</span>
+</button>
+<button class="flex flex-col items-center justify-center p-sm border-2 border-outline-variant rounded-xl hover:border-primary/50 transition-all active:scale-95" type="button">
+<span class="material-symbols-outlined text-secondary mb-1" data-icon="more_horiz">more_horiz</span>
+<span class="font-label-sm text-label-sm text-secondary">Other</span>
+</button>
+</div>
+</div>
+<!-- Location & Skill -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-sm">
+<div class="space-y-xs">
+<label class="font-label-bold text-label-bold text-on-surface-variant block">LOCATION</label>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline" data-icon="location_on">location_on</span>
+<input class="w-full pl-10 pr-4 py-3 rounded-lg border-outline-variant focus:ring-2 focus:ring-primary focus:border-primary bg-surface-bright transition-all" placeholder="Search sports centers..." type="text"/>
+</div>
+</div>
+<div class="space-y-xs">
+<label class="font-label-bold text-label-bold text-on-surface-variant block">SKILL LEVEL</label>
+<select class="w-full px-4 py-3 rounded-lg border-outline-variant focus:ring-2 focus:ring-primary focus:border-primary bg-surface-bright transition-all">
+<option>All Levels</option>
+<option>Beginner (Casual)</option>
+<option>Intermediate (Steady)</option>
+<option>Advanced (Competitive)</option>
+<option>Elite (Semi-Pro/Pro)</option>
+</select>
+</div>
+</div>
+<!-- Date & Time -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-sm">
+<div class="space-y-xs">
+<label class="font-label-bold text-label-bold text-on-surface-variant block">DATE</label>
+<input class="w-full px-4 py-3 rounded-lg border-outline-variant focus:ring-2 focus:ring-primary focus:border-primary bg-surface-bright transition-all" type="date"/>
+</div>
+<div class="space-y-xs">
+<label class="font-label-bold text-label-bold text-on-surface-variant block">TIME</label>
+<input class="w-full px-4 py-3 rounded-lg border-outline-variant focus:ring-2 focus:ring-primary focus:border-primary bg-surface-bright transition-all" type="time"/>
+</div>
+</div>
+<!-- Attendee Logic Toggle -->
+<div class="p-sm bg-surface-container rounded-xl flex items-center justify-between">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary p-2 bg-white rounded-full" data-icon="verified_user">verified_user</span>
+<div>
+<p class="font-label-bold text-label-bold text-on-surface">Auto-Accept Attendees</p>
+<p class="text-[11px] text-secondary">Players can join instantly without your approval.</p>
+</div>
+</div>
+<button class="w-11 h-6 bg-primary rounded-full relative transition-colors duration-200" onclick="this.classList.toggle('bg-primary'); this.classList.toggle('bg-outline-variant'); this.firstElementChild.classList.toggle('translate-x-5')" type="button">
+<span class="absolute left-0.5 top-0.5 w-5 h-5 bg-white rounded-full shadow-sm transform transition-transform translate-x-5"></span>
+</button>
+</div>
+<!-- Action Button -->
+<button class="w-full bg-primary text-white font-label-bold py-4 rounded-xl shadow-lg hover:shadow-primary/20 active:scale-95 transition-all mt-4 flex items-center justify-center gap-2">
+            CREATE MATCH
+            <span class="material-symbols-outlined text-[18px]" data-icon="bolt">bolt</span>
+</button>
+</form>
+</section>
+<!-- Preview Section -->
+<aside class="lg:col-span-5 space-y-md">
+<div class="sticky top-24">
+<label class="font-label-bold text-label-bold text-on-surface-variant block mb-sm">LIVE PREVIEW</label>
+<!-- Match Card Preview -->
+<div class="bg-surface shadow-md rounded-2xl overflow-hidden border border-outline-variant/30 flex flex-col">
+<!-- Image Area -->
+<div class="relative h-48">
+<img class="w-full h-full object-cover" data-alt="A high-intensity action shot of a soccer match at dusk under stadium lights. The vibrant green turf contrasts with the deep electric blue of the evening sky. Sharp shadows and high-octane energy define the scene, with the stadium structure visible in the background. The lighting is dramatic and focused, evoking a professional sports media aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAE36KlbJtsjjPxQkH4lmbHy43TRhJIwIRrF1sYspkquKv5n54aaxgAFnA80Y7R1dCChAjDOtaXT4mwN-yau24cU-mmwK90LZKy6tPQg5IA5ypQGMclrGZMeIFENFZK4Qj3sR3EcgGNpCE05p-jTRu3MMIFksTNvzv-ZlmYt-lln3q1QpozgFU5RSOE-rP43ClEA8jKFhM8vAtL5QF6Y1ceEmcP8DjvISZlqgJFJ0XYnHDCM4pLjrt95YzClme4qkTvsfI4iIQKaWGF"/>
+<div class="absolute top-4 left-4 bg-tertiary text-white px-3 py-1 rounded-full text-[10px] font-label-bold flex items-center gap-1 uppercase tracking-wider">
+<span class="material-symbols-outlined text-[12px]" data-icon="military_tech" data-weight="fill">military_tech</span>
+                Competitive
+              </div>
+<div class="absolute bottom-4 left-4 flex -space-x-2">
+<div class="w-8 h-8 rounded-full border-2 border-white overflow-hidden bg-slate-200">
+<img data-alt="Close-up of an athlete's focused face under cool white studio lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB78fWAU0QhIhzLAplELB0LKlc9_na8SaPr6GF_15vbCwjndVm9PaUImvTT7bj8o_wv0POvHiSE1SqUU1n5FQQG1iUhq7zs_lny_GBcngMlFE0EIDsqq9dK7xiZaj6fJwPBe0kzLzzYHFt9szfrxhyZ7n7VZdILbCSTuvkJbEmps4cLZS3u36Vf69K79dHBF1AeekIOLrZdn4QI2DWjOBI-mArLUjhh_dNkP0QAmGRlsiDWqDWgnuxqzXv2UtxCJ2FlhDtvj5Mztgjl"/>
+</div>
+<div class="w-8 h-8 rounded-full border-2 border-white overflow-hidden bg-slate-200">
+<img data-alt="A profile photo of a female athlete against a clean, modern white background." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBCX325XYzikNyL8Wx-d-oA0F09nIrglhZ7FIuQyybPGdrDQtAzppKmtj1sLUirHxbdrX-9vDgHlX9VyYBPcNbA1PAWLin-abVR-b0lWZ7tPdpOuweLkYZX84yOG75H7sMmze379ARMJUTXKj1VITqgXnwThnMskYRQA17sUhOHx_D0qIrHvHmqbwBNH9X6eT8c6teuDDl2EzqpbB2nEKBDA-lrv2uVL0R0C53oUpcll_ZBEk0wexXEM-I4Kj5mtcQlDZOlkxHycMQ-"/>
+</div>
+<div class="w-8 h-8 rounded-full border-2 border-white bg-secondary-container flex items-center justify-center text-[10px] font-bold text-primary">+8</div>
+</div>
+</div>
+<!-- Content Area -->
+<div class="p-md space-y-sm">
+<div class="flex justify-between items-start">
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface leading-tight">Elite 5v5 Soccer Showdown</h3>
+<div class="flex items-center gap-1 mt-1 text-secondary">
+<span class="material-symbols-outlined text-[16px]" data-icon="location_on">location_on</span>
+<span class="text-label-sm">Metropolitan Arena, Field 4</span>
+</div>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-sm py-sm border-y border-outline-variant/30">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[20px]" data-icon="calendar_month">calendar_month</span>
+<div>
+<p class="text-[10px] text-secondary leading-none uppercase">Date</p>
+<p class="font-label-bold text-label-bold">Oct 24, 2023</p>
+</div>
+</div>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[20px]" data-icon="schedule">schedule</span>
+<div>
+<p class="text-[10px] text-secondary leading-none uppercase">Time</p>
+<p class="font-label-bold text-label-bold">07:00 PM</p>
+</div>
+</div>
+</div>
+<div class="flex items-center justify-between">
+<div class="flex flex-col">
+<span class="text-[10px] text-secondary uppercase font-bold">Slots Left</span>
+<div class="flex items-center gap-2">
+<div class="w-24 h-2 bg-surface-container rounded-full overflow-hidden">
+<div class="w-[60%] h-full bg-primary"></div>
+</div>
+<span class="font-label-bold text-label-bold text-primary">2/10</span>
+</div>
+</div>
+<button class="bg-secondary-container text-primary font-label-bold px-4 py-2 rounded-lg text-label-sm hover:bg-primary hover:text-white transition-all">
+                  Join Match
+                </button>
+</div>
+</div>
+</div>
+<!-- Hosting Tips -->
+<div class="mt-lg p-md bg-tertiary/10 rounded-xl border border-tertiary/20 flex gap-4">
+<span class="material-symbols-outlined text-tertiary shrink-0" data-icon="lightbulb">lightbulb</span>
+<div>
+<p class="font-label-bold text-label-bold text-tertiary mb-1">Hosting Tip</p>
+<p class="text-sm text-on-surface-variant leading-snug">Choose a popular time like weekday evenings or weekend mornings to fill your match slots 40% faster.</p>
+</div>
+</div>
+</div>
+</aside>
+</div>
+</main>
+<!-- BottomNavBar -->
+<nav class="fixed bottom-0 left-0 w-full h-20 flex justify-around items-center px-4 pb-safe bg-surface dark:bg-inverse-surface border-t border-outline-variant dark:border-outline shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.1)] z-50 rounded-t-xl md:hidden">
+<div class="flex flex-col items-center justify-center text-secondary dark:text-secondary-fixed-dim pt-2 hover:bg-secondary-container/20 transition-all active:scale-90 duration-200">
+<span class="material-symbols-outlined" data-icon="home">home</span>
+<span class="font-label-sm text-label-sm">Home</span>
+</div>
+<div class="flex flex-col items-center justify-center text-secondary dark:text-secondary-fixed-dim pt-2 hover:bg-secondary-container/20 transition-all active:scale-90 duration-200">
+<span class="material-symbols-outlined" data-icon="explore">explore</span>
+<span class="font-label-sm text-label-sm">Explore</span>
+</div>
+<div class="flex flex-col items-center justify-center text-primary dark:text-inverse-primary font-label-bold border-t-2 border-primary pt-2 hover:bg-secondary-container/20 transition-all active:scale-90 duration-200">
+<span class="material-symbols-outlined" data-icon="add_circle" data-weight="fill">add_circle</span>
+<span class="font-label-sm text-label-sm">Host</span>
+</div>
+<div class="flex flex-col items-center justify-center text-secondary dark:text-secondary-fixed-dim pt-2 hover:bg-secondary-container/20 transition-all active:scale-90 duration-200">
+<span class="material-symbols-outlined" data-icon="event_available">event_available</span>
+<span class="font-label-sm text-label-sm">Bookings</span>
+</div>
+<div class="flex flex-col items-center justify-center text-secondary dark:text-secondary-fixed-dim pt-2 hover:bg-secondary-container/20 transition-all active:scale-90 duration-200">
+<div class="w-6 h-6 rounded-full overflow-hidden border border-outline">
+<img data-alt="User avatar small" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCsJvbTLyRsdDpLupF0AXACHAGUIcGWbCoK_LaFn4V5ZKvfNuXYslfl98bRXbYduExwkJY6SBk9RYQGnSb3gdsn9j2EtpTfJt12oBu5g6e5-6SFzqYAcZZiprP6mEZQe09mIKX50IhE7ohsEe8-45BL2T7IO1AhsELW2wWq2KQOB1eCXZKG6DvTScS7oCam9T6kU0_YJlu58xi_4jdr3qdRjXMCnMUH0Il7W7LeXF6-KRqba94mAEyULeqwtCuLkuRF6ERHxRlm_uPu"/>
+</div>
+<span class="font-label-sm text-label-sm">Profile</span>
+</div>
+</nav>
+<!-- Desktop Fab Overlay (Optional context hint) -->
+<div class="hidden md:block fixed bottom-lg right-lg">
+<button class="w-16 h-16 bg-primary text-white rounded-full shadow-2xl flex items-center justify-center hover:scale-110 active:scale-95 transition-all group">
+<span class="material-symbols-outlined text-[32px] group-hover:rotate-90 transition-transform duration-300" data-icon="add">add</span>
+</button>
+</div>
+<script>
+    // Simple micro-interactions for sport selection
+    document.querySelectorAll('button[type="button"]').forEach(btn => {
+      if(btn.closest('.grid-cols-5')) {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.grid-cols-5 button').forEach(b => {
+            b.classList.remove('border-primary', 'bg-primary/5');
+            b.classList.add('border-outline-variant');
+            b.querySelector('span:first-child').classList.remove('text-primary');
+            b.querySelector('span:first-child').classList.add('text-secondary');
+            b.querySelector('span:last-child').classList.remove('text-primary');
+            b.querySelector('span:last-child').classList.add('text-secondary');
+          });
+          btn.classList.add('border-primary', 'bg-primary/5');
+          btn.classList.remove('border-outline-variant');
+          btn.querySelector('span:first-child').classList.add('text-primary');
+          btn.querySelector('span:first-child').classList.remove('text-secondary');
+          btn.querySelector('span:last-child').classList.add('text-primary');
+          btn.querySelector('span:last-child').classList.remove('text-secondary');
+        });
+      }
+    });
+
+    // Form logic simple preview update (mock)
+    const inputs = document.querySelectorAll('input, select');
+    inputs.forEach(input => {
+      input.addEventListener('change', (e) => {
+        // Here we could update the preview card in real-time
+        console.log('Update preview with:', e.target.value);
+      });
+    });
+  </script>
+</body></html>

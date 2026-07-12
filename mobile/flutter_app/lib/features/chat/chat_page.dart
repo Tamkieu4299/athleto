@@ -9,11 +9,7 @@ class ChatPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final sessions = ref.watch(sessionsProvider).valueOrNull ?? const [
-      {'title': 'Sunset Park Crew', 'sport_type': 'Basketball', 'skill_level': 'Intermediate', 'approval_mode': 'auto_accept'},
-      {'title': 'Tennis Challenge', 'sport_type': 'Tennis', 'skill_level': 'Pro', 'approval_mode': 'manual_verify'},
-      {'title': 'Coach Workspace', 'sport_type': 'Training', 'skill_level': 'All levels', 'approval_mode': 'manual_verify'},
-    ];
+    final sessions = ref.watch(mySessionsProvider).valueOrNull ?? [];
 
     return ListView(
       padding: const EdgeInsets.all(16),
@@ -29,13 +25,15 @@ class ChatPage extends ConsumerWidget {
             final sessionId = session['id']?.toString() ?? 'session_${index + 1}';
             final title = session['title']?.toString() ?? 'Chat';
             final mode = session['approval_mode']?.toString() ?? 'manual_verify';
+            final hostName = session['host_name']?.toString() ?? '';
+            final participantCount = session['participant_count'] ?? 0;
             return Padding(
               padding: EdgeInsets.only(bottom: index == sessions.length - 1 ? 0 : 12),
               child: _ChatThread(
                 sessionId: sessionId,
                 name: title,
-                meta: mode == 'auto_accept' ? 'Auto-accept enabled' : 'Manual verification enabled',
-                preview: 'Session chat and attendee coordination live here.',
+                meta: hostName.isNotEmpty ? 'Hosted by $hostName · $participantCount players' : mode == 'auto_accept' ? 'Auto-accept' : 'Manual approval',
+                preview: 'Session chat and coordination.',
                 unread: index == 0,
               ),
             );

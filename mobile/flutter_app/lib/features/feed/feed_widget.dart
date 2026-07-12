@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../host/host_page.dart';
 import '../../shared/login_dialog.dart';
+import '../../shared/notification_scheduler.dart';
 import '../../state/app_state.dart';
 
 class FeedWidget extends ConsumerWidget {
@@ -67,6 +68,20 @@ class FeedWidget extends ConsumerWidget {
                     final client = ref.read(apiClientProvider);
                     try {
                       await client.joinSession(sessionId, auth.accessToken!);
+                      // Schedule local reminders for this session
+                      final startsAt = match['starts_at']?.toString();
+                      final title = match['title']?.toString() ?? 'Session';
+                      if (startsAt != null) {
+                        final dt = DateTime.tryParse(startsAt);
+                        if (dt != null) {
+                          await NotificationScheduler.scheduleSessionReminders(
+                            sessionId: sessionId.toString(),
+                            title: title,
+                            startsAt: dt,
+                          );
+                        }
+                      }
+                      ref.invalidate(mySessionsProvider);
                       if (context.mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(content: Text('Joined successfully!')),
@@ -336,9 +351,10 @@ class _MatchCard extends StatelessWidget {
           ),
         ],
       ),
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
         children: [
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -357,25 +373,25 @@ class _MatchCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 8),
           Text(
             match['title'] ?? '',
-            style: Theme.of(context).textTheme.titleLarge?.copyWith(
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.w700,
                 ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 6),
           _MetaRow(icon: Icons.location_on, text: match['location'] ?? ''),
-          const SizedBox(height: 4),
+          const SizedBox(height: 2),
           _MetaRow(icon: Icons.schedule, text: match['time'] ?? ''),
-          const Spacer(),
+          const SizedBox(height: 8),
           SizedBox(
             width: double.infinity,
             child: FilledButton(
               style: FilledButton.styleFrom(
                 backgroundColor: accent,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                padding: const EdgeInsets.symmetric(vertical: 14),
+                padding: const EdgeInsets.symmetric(vertical: 10),
               ),
               onPressed: () {
                 if (!isAuthenticated) {
@@ -730,9 +746,4 @@ String _formatTime(String? iso) {
   }
 }
 
-final List<Map<String, String>> _clubs = const [
-  {'name': 'Brooklyn Ballers', 'info': '3.2k members · Basketball'},
-  {'name': 'Run Crew', 'info': '1.8k members · Running'},
-  {'name': 'Tennis Town', 'info': '900 members · Tennis'},
-  {'name': 'Squad United', 'info': '2.5k members · Multi-sport'},
-];
+final List<Map<String, String>> _clubs = const [];

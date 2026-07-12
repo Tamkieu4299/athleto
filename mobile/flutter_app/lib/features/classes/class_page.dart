@@ -8,11 +8,26 @@ class ClassPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final classes = ref.watch(classesProvider).valueOrNull ?? const [
-      {'title': 'Coach Training Block', 'sport_type': 'Tennis', 'skill_level': 'Intermediate', 'status': 'published'},
-      {'title': 'Strength & Conditioning', 'sport_type': 'Multi-sport', 'skill_level': 'Intermediate', 'status': 'published'},
-      {'title': 'Beginner Fundamentals', 'sport_type': 'Basketball', 'skill_level': 'Beginner', 'status': 'published'},
-    ];
+    final auth = ref.watch(authProvider);
+    if (!auth.isManager && !auth.isCoach) {
+      return ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          _Header(),
+          const SizedBox(height: 32),
+          Center(
+            child: Column(
+              children: [
+                const Icon(Icons.lock_outline, size: 48, color: Color(0xFF515F74)),
+                const SizedBox(height: 12),
+                Text('Classes are for coaches and venue managers.', style: TextStyle(color: Colors.grey[600])),
+              ],
+            ),
+          ),
+        ],
+      );
+    }
+    final classes = ref.watch(classesProvider).valueOrNull ?? [];
 
     return ListView(
       padding: const EdgeInsets.all(16),

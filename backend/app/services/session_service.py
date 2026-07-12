@@ -135,3 +135,107 @@ class SessionService:
 
     def list_participants(self, session_id: str) -> list[dict]:
         return list(store.participants[session_id])
+
+    def my_sessions(self, user_id: str) -> list[dict]:
+        """Sessions the user has joined (accepted or pending)."""
+        user_session_ids = set()
+        for sid, participants in store.participants.items():
+            for p in participants:
+                if p["user_id"] == user_id and p["join_status"] in ("accepted", "pending"):
+                    user_session_ids.add(sid)
+                    break
+
+        results = []
+        for sid in sorted(user_session_ids):
+            session = self.get_session(sid)
+            participants = store.participants[sid]
+            accepted = [p for p in participants if p["join_status"] == "accepted"]
+            host = store.users.get(session["host_user_id"], {})
+            results.append({
+                **session,
+                "participant_count": len(accepted),
+                "host_name": host.get("display_name", "Unknown"),
+            })
+        return results
+
+    def hosted_sessions(self, user_id: str) -> list[dict]:
+        """Sessions the user is hosting, with participant details."""
+        results = []
+        for session in self.sessions.list():
+            if session["host_user_id"] != user_id:
+                continue
+            sid = session["id"]
+            participants = store.participants[sid]
+            pending = [p for p in participants if p["join_status"] == "pending"]
+            accepted = [p for p in participants if p["join_status"] == "accepted"]
+            results.append({
+                **session,
+                "participants": participants,
+                "pending_count": len(pending),
+                "participant_count": len(accepted),
+            })
+        return results
+
+    def update_participant_status(self, session_id: str, user_id: str, new_status: str, host_user_id: str) -> dict:
+        """Host accepts or rejects a pending participant."""
+        session = self.get_session(session_id)
+        if session["host_user_id"] != host_user_id:
+            from app.core.exceptions import ForbiddenError
+            raise ForbiddenError("Only the host can manage participants")
+
+        participants = store.participants[session_id]
+        participant = None
+        for p in participants:
+            if p["user_id"] == user_id:
+                participant = p
+                break
+        if not participant:
+            from app.core.exceptions import NotFoundError
+            raise NotFoundError("Participant not found")
+
+        if participant["join_status"] != "pending":
+            from app.core.exceptions import ConflictError
+            raise ConflictError(f"Participant is already {participant['join_status']}")
+
+        participant["join_status"] = new_status
+        persistence.mirror("participants", f"{session_id}:{user_id}", participant)
+
+        if new_status == "accepted":
+            # Restore slot if it was auto-decremented on join
+            self._restore_slot_on_accept(session_id)
+
+        # Send notification to user
+        from app.services.notification_service import NotificationService
+        notif_service = NotificationService()
+        host_name = store.users.get(host_user_id, {}).get("display_name", "Host")
+        if new_status == "accepted":
+            notif_service.create_notification(
+                user_id,
+                "session_accepted",
+                "You're in!",
+                f"{host_name} accepted your request to join \"{session['title']}\"",
+                {"session_id": session_id},
+            )
+        else:
+            notif_service.create_notification(
+                user_id,
+                "session_rejected",
+                "Request declined",
+                f"{host_name} declined your request to join \"{session['title']}\"",
+                {"session_id": session_id},
+            )
+
+        # Post system message to session chat
+        status_text = "accepted" if new_status == "accepted" else "removed"
+        target_user_name = store.users.get(user_id, {}).get("display_name", "A player")
+        self.chat_service.post_message(session_id, "system", f"{target_user_name} was {status_text} by the host")
+
+        return participant
+
+    async def _restore_slot_on_accept(self, session_id: str) -> None:
+        try:
+            redis = await get_redis()
+            slot_key = f"session:{session_id}:slots"
+            await redis.incr(slot_key)
+        except Exception:
+            pass

@@ -17,17 +17,24 @@ class AuthService:
         self.users = UserRepository()
         self.profiles = ProfileRepository()
 
-    def register(self, email: str, password: str, phone_number: str | None, display_name: str) -> dict:
+    def register(self, email: str, password: str, phone_number: str | None, display_name: str, role: str | None = None) -> dict:
         existing = next((user for user in self.users.list() if user["email"] == email), None)
         if existing:
             raise ConflictError("A user with this email already exists")
+
+        user_role = UserRole.standard_user
+        if role:
+            try:
+                user_role = UserRole(role)
+            except ValueError:
+                pass
 
         user = User(
             id=store.next_id("user"),
             email=email,
             phone_number=phone_number,
             password_hash=self._hash_password(password),
-            role=UserRole.standard_user,
+            role=user_role,
         )
         profile = {
             "id": store.next_id("profile"),

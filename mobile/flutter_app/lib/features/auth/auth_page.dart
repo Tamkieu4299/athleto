@@ -17,6 +17,7 @@ class _AuthPageState extends ConsumerState<AuthPage> {
   final _displayNameController = TextEditingController();
   bool _isLogin = true;
   bool _obscurePassword = true;
+  String _selectedRole = 'standard_user';
 
   @override
   void dispose() {
@@ -39,7 +40,7 @@ class _AuthPageState extends ConsumerState<AuthPage> {
       final success = await auth.login(client, email, password);
       if (success && mounted) Navigator.of(context).pop();
     } else {
-      final success = await auth.register(client, email, password, displayName);
+      final success = await auth.registerWithRole(client, email, password, displayName, role: _selectedRole);
       if (success && mounted) Navigator.of(context).pop();
     }
   }
@@ -116,7 +117,7 @@ class _AuthPageState extends ConsumerState<AuthPage> {
                     const SizedBox(height: 16),
                     TextFormField(
                       controller: _displayNameController,
-                      textInputAction: TextInputAction.done,
+                      textInputAction: TextInputAction.next,
                       decoration: const InputDecoration(
                         labelText: 'Display name',
                         prefixIcon: Icon(Icons.person_outlined),
@@ -125,6 +126,18 @@ class _AuthPageState extends ConsumerState<AuthPage> {
                         if (value == null || value.trim().isEmpty) return 'Enter your name';
                         return null;
                       },
+                    ),
+                    const SizedBox(height: 16),
+                    DropdownButtonFormField<String>(
+                      value: _selectedRole,
+                      decoration: const InputDecoration(
+                        labelText: 'Account type',
+                        prefixIcon: Icon(Icons.badge_outlined),
+                      ),
+                      items: const [
+                        DropdownMenuItem(value: 'standard_user', child: Text('Player')),
+                      ],
+                      onChanged: (v) => setState(() => _selectedRole = v!),
                     ),
                   ],
                   if (auth.errorMessage != null) ...[
@@ -153,22 +166,6 @@ class _AuthPageState extends ConsumerState<AuthPage> {
                     child: Text(_isLogin ? "Don't have an account? Sign up" : 'Already have an account? Sign in'),
                   ),
                   const SizedBox(height: 24),
-                  Row(
-                    children: [
-                      const Expanded(child: Divider()),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
-                        child: Text('or', style: TextStyle(color: Colors.grey[500])),
-                      ),
-                      const Expanded(child: Divider()),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  OutlinedButton.icon(
-                    onPressed: () => auth.useLocalDemo(),
-                    icon: const Icon(Icons.explore_outlined),
-                    label: const Text('Continue as guest'),
-                  ),
                 ],
               ),
             ),

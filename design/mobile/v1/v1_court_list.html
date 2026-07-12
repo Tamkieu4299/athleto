@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Athleto - Court Booking</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-variant": "#e0e3e5",
+                        "inverse-primary": "#b7c4ff",
+                        "surface-container-low": "#f2f4f6",
+                        "outline": "#737688",
+                        "primary": "#003ec7",
+                        "on-secondary": "#ffffff",
+                        "on-secondary-fixed": "#0d1c2f",
+                        "on-tertiary": "#ffffff",
+                        "secondary": "#515f74",
+                        "surface-bright": "#f7f9fb",
+                        "on-surface-variant": "#434656",
+                        "on-secondary-fixed-variant": "#3a485c",
+                        "tertiary-container": "#007550",
+                        "tertiary": "#005a3c",
+                        "on-primary": "#ffffff",
+                        "secondary-container": "#d5e3fd",
+                        "secondary-fixed-dim": "#b9c7e0",
+                        "surface": "#f7f9fb",
+                        "on-tertiary-fixed-variant": "#005236",
+                        "tertiary-fixed": "#6ffbbe",
+                        "secondary-fixed": "#d5e3fd",
+                        "outline-variant": "#c3c5d9",
+                        "on-tertiary-container": "#72fec0",
+                        "surface-container-high": "#e6e8ea",
+                        "tertiary-fixed-dim": "#4edea3",
+                        "on-background": "#191c1e",
+                        "on-primary-container": "#dfe3ff",
+                        "on-primary-fixed-variant": "#0038b6",
+                        "on-tertiary-fixed": "#002113",
+                        "inverse-on-surface": "#eff1f3",
+                        "error-container": "#ffdad6",
+                        "primary-fixed-dim": "#b7c4ff",
+                        "surface-container-highest": "#e0e3e5",
+                        "on-primary-fixed": "#001452",
+                        "surface-dim": "#d8dadc",
+                        "on-error": "#ffffff",
+                        "surface-tint": "#004ced",
+                        "surface-container": "#eceef0",
+                        "error": "#ba1a1a",
+                        "on-surface": "#191c1e",
+                        "inverse-surface": "#2d3133",
+                        "primary-fixed": "#dde1ff",
+                        "on-error-container": "#93000a",
+                        "primary-container": "#0052ff",
+                        "background": "#f7f9fb",
+                        "on-secondary-container": "#57657b",
+                        "surface-container-lowest": "#ffffff"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "base": "8px",
+                        "gutter": "20px",
+                        "xs": "4px",
+                        "sm": "12px",
+                        "container-max": "1280px",
+                        "xl": "64px",
+                        "md": "24px",
+                        "lg": "40px"
+                    },
+                    "fontFamily": {
+                        "label-bold": ["Inter"],
+                        "body-lg": ["Inter"],
+                        "display-lg-mobile": ["Montserrat"],
+                        "display-lg": ["Montserrat"],
+                        "label-sm": ["Inter"],
+                        "headline-sm": ["Montserrat"],
+                        "headline-md": ["Montserrat"],
+                        "body-md": ["Inter"]
+                    },
+                    "fontSize": {
+                        "label-bold": ["14px", {"lineHeight": "20px", "letterSpacing": "0.05em", "fontWeight": "600"}],
+                        "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                        "display-lg-mobile": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "800"}],
+                        "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "800"}],
+                        "label-sm": ["12px", {"lineHeight": "16px", "fontWeight": "500"}],
+                        "headline-sm": ["20px", {"lineHeight": "28px", "fontWeight": "700"}],
+                        "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "700"}],
+                        "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-surface min-h-screen font-body-md">
+<!-- TopAppBar -->
+<header class="fixed top-0 w-full z-50 bg-surface shadow-sm flex justify-between items-center px-gutter h-16">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full overflow-hidden bg-primary-fixed border-2 border-primary">
+<img alt="User Profile" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDMy6FEEmLlkyJeFVyHFhk6Y0YbBhV-a_TsHfP1oydH1QplVxzqlGsaKcSu4wtkAsgP6q1q6IOcPFlLuyl3Rl-qeaM8auHVKTevUI229m_fIDiwTquZSmPNa6joY8ucsnokRU6Ws9jyJ4KIfUG8JW0L2sGye7HMuxf2PIksBLLV95nukycBGr0mJ9owQIsMrL-JAUVFL1r2hr4hi_w1tBbh5ZG0dzPpXeAv-_FBOh8MD1KZO1DZ5zRt99LvDo8_seKSiWQOIXPEMUTv"/>
+</div>
+<h1 class="font-display-lg-mobile text-display-lg-mobile font-extrabold text-primary tracking-tighter">Athleto</h1>
+</div>
+<div class="flex items-center gap-4">
+<button class="material-symbols-outlined text-secondary hover:bg-surface-container-high transition-colors p-2 rounded-full" data-icon="notifications">notifications</button>
+<button class="material-symbols-outlined text-secondary hover:bg-surface-container-high transition-colors p-2 rounded-full" data-icon="search">search</button>
+</div>
+</header>
+<main class="pt-20 pb-24 px-gutter max-w-container-max mx-auto">
+<!-- Header & View Toggle -->
+<section class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-lg">
+<div>
+<h2 class="font-headline-md text-headline-md-mobile text-on-surface">Book Your Arena</h2>
+<p class="text-secondary font-body-md">24 Premium venues found near Los Angeles, CA</p>
+</div>
+<div class="flex items-center bg-surface-container p-1 rounded-xl shadow-inner">
+<button class="px-6 py-2 rounded-lg font-label-bold text-label-bold transition-all bg-surface text-primary shadow-sm" id="listBtn" onclick="toggleView('list')">
+                    List View
+                </button>
+<button class="px-6 py-2 rounded-lg font-label-bold text-label-bold transition-all text-secondary" id="mapBtn" onclick="toggleView('map')">
+                    Map View
+                </button>
+</div>
+</section>
+<!-- Search & Filter Bar -->
+<div class="flex flex-wrap gap-sm mb-lg">
+<div class="flex-1 min-w-[280px] relative">
+<span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-outline" data-icon="location_on">location_on</span>
+<input class="w-full pl-12 pr-4 py-3 bg-surface border border-outline-variant rounded-xl focus:ring-2 focus:ring-primary focus:border-transparent transition-all" placeholder="Search courts or sport..." type="text"/>
+</div>
+<button class="flex items-center gap-2 px-4 py-3 bg-surface border border-outline-variant rounded-xl font-label-bold hover:bg-surface-container-high transition-colors">
+<span class="material-symbols-outlined" data-icon="tune">tune</span>
+                Filters
+            </button>
+</div>
+<div class="relative" id="contentCanvas">
+<!-- List View: Bento-ish Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-md" id="listView">
+<!-- Main Featured Card (Spans 8 cols) -->
+<div class="lg:col-span-8 group bg-surface rounded-xl overflow-hidden shadow-md hover:shadow-xl transition-all duration-300 border border-outline-variant/30">
+<div class="relative h-64 md:h-80 w-full overflow-hidden">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" data-alt="A cinematic, low-angle shot of a premium indoor basketball court with polished hardwood floors reflecting the bright, overhead stadium lighting. The atmosphere is professional and high-energy, with electric blue and white design accents. The court is pristine, showcasing a modern athletic aesthetic with sharp lines and high contrast, perfect for a high-performance sports platform." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCFqWHjpVuNOjtFy4Sx09es1ReRRx67lTLgmE2AfR07kbH3SnDJIYnBZODsuvF6IV1S2besVCTIKXu8vjwjljMbn16gXf3hQqieqQjEUkMpu3q8AR5NGVIGqYKRxkut_oCZJZeUdoKdc0L8w14ctaJ4vT7jah_ljEkAEePrdh-FpRZvh6cmgO9LEHUwfTJOm0dfzT2QYSh9YbfRB7NC4MMN14b53-V5RGE311C56VptzxWahD8zodqraGR8CwbNuB2t3rHl76ERRnLS"/>
+<div class="absolute top-4 right-4 bg-tertiary text-on-tertiary px-3 py-1 rounded-full font-label-bold text-label-sm flex items-center gap-1 shadow-lg">
+<span class="material-symbols-outlined text-[16px]" data-icon="star" style="font-variation-settings: 'FILL' 1;">star</span>
+                            4.9 (120+ reviews)
+                        </div>
+<div class="absolute bottom-4 left-4 flex gap-2">
+<span class="bg-glass-effect glass-effect px-3 py-1 rounded-lg text-primary font-label-bold text-label-sm">Indoor</span>
+<span class="bg-glass-effect glass-effect px-3 py-1 rounded-lg text-primary font-label-bold text-label-sm">Climate Controlled</span>
+</div>
+</div>
+<div class="p-md flex flex-col md:flex-row justify-between gap-md">
+<div class="flex-1">
+<h3 class="font-headline-sm text-on-surface mb-xs">Elite Pro Center</h3>
+<div class="flex items-center gap-2 text-secondary font-label-sm mb-4">
+<span class="material-symbols-outlined text-[18px]" data-icon="near_me">near_me</span>
+                                0.8 miles away • Downtown Sports District
+                            </div>
+<div class="flex flex-wrap gap-4 text-secondary font-label-sm">
+<div class="flex items-center gap-1"><span class="material-symbols-outlined text-[18px]" data-icon="sports_tennis">sports_tennis</span> Hard Court</div>
+<div class="flex items-center gap-1"><span class="material-symbols-outlined text-[18px]" data-icon="lightbulb">lightbulb</span> Pro Lighting</div>
+<div class="flex items-center gap-1"><span class="material-symbols-outlined text-[18px]" data-icon="shower">shower</span> Showers/Lockers</div>
+</div>
+</div>
+<div class="md:w-48 flex flex-col items-center md:items-end justify-center">
+<p class="text-secondary font-label-sm line-through">$45/hr</p>
+<p class="text-primary font-headline-sm mb-4">$32/hr</p>
+<button class="w-full py-3 bg-primary text-on-primary font-label-bold rounded-xl active:scale-95 transition-all shadow-md shadow-primary/20">
+                                Book Now
+                            </button>
+</div>
+</div>
+<!-- Time Slots -->
+<div class="px-md pb-md">
+<p class="font-label-bold text-label-sm text-secondary mb-3 uppercase tracking-wider">Available Today</p>
+<div class="flex gap-2 overflow-x-auto hide-scrollbar pb-2">
+<button class="flex-shrink-0 px-4 py-2 bg-secondary-container text-on-secondary-container rounded-lg font-label-bold text-label-sm hover:bg-primary hover:text-on-primary transition-all">06:00 PM</button>
+<button class="flex-shrink-0 px-4 py-2 bg-secondary-container text-on-secondary-container rounded-lg font-label-bold text-label-sm hover:bg-primary hover:text-on-primary transition-all">07:30 PM</button>
+<button class="flex-shrink-0 px-4 py-2 bg-secondary-container text-on-secondary-container rounded-lg font-label-bold text-label-sm hover:bg-primary hover:text-on-primary transition-all">09:00 PM</button>
+<button class="flex-shrink-0 px-4 py-2 bg-secondary-container text-on-secondary-container rounded-lg font-label-bold text-label-sm hover:bg-primary hover:text-on-primary transition-all">10:30 PM</button>
+</div>
+</div>
+</div>
+<!-- Secondary Cards (Standard Grid) -->
+<div class="lg:col-span-4 flex flex-col gap-md">
+<!-- Card 2 -->
+<div class="group bg-surface rounded-xl overflow-hidden shadow-md border border-outline-variant/30 hover:shadow-lg transition-all">
+<div class="relative h-40">
+<img class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" data-alt="An outdoor blue acrylic tennis court under a clear bright sky during the golden hour. The sunlight casts long, soft shadows and highlights the vibrant blue and white markings of the court. The surrounding environment is clean and modern, with lush green trees in the background, creating an energetic and professional athletic atmosphere for a booking application." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCSaGMH6QReKb2q3-e6lPK5rdYSAxOevM__m02ud1JBA1pvImSRnDRn5AAoS1h53s0MTLcf0HsxoVl9F1-RTDcxx4yqpTgHFPOt44ubGDCCze3Bc5knPrvU0xx_y5Z0UKFiDwabeM-vM-uLkYB-RYmi2Cf8cAa5dpW-7iWbNZcES3VhqicQXS-Od9Bwtok0aRTAYN3PwSyn33dt8xHKL0rQQwLY7mxWXmTqp_Y2Fp9IgAVYKwJl88_lk5FrHDMT3DbpEw3AEUGTepWL"/>
+<div class="absolute bottom-2 left-2 bg-surface/90 backdrop-blur-sm px-2 py-1 rounded text-[10px] font-label-bold text-primary">POPULAR</div>
+</div>
+<div class="p-sm">
+<div class="flex justify-between items-start mb-1">
+<h4 class="font-label-bold text-on-surface">Ace Point Tennis</h4>
+<span class="text-tertiary font-label-bold">4.7</span>
+</div>
+<p class="text-secondary text-label-sm mb-3">1.5 miles • Synthetic Turf</p>
+<div class="flex justify-between items-center">
+<span class="text-primary font-label-bold">$25/hr</span>
+<button class="px-4 py-1.5 border-2 border-primary text-primary font-label-bold text-label-sm rounded-lg hover:bg-primary hover:text-on-primary transition-all">Book</button>
+</div>
+</div>
+</div>
+<!-- Card 3 -->
+<div class="group bg-surface rounded-xl overflow-hidden shadow-md border border-outline-variant/30 hover:shadow-lg transition-all">
+<div class="relative h-40">
+<img class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" data-alt="A modern rooftop multi-sport arena overlooking a sleek city skyline at dusk. The court features high-quality artificial turf and bright LED floodlights that cut through the cool twilight. The design uses a professional palette of grays and deep blues, emphasizing a high-end, urban athletic lifestyle. The mood is sophisticated, focused, and competitive." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBf22X2aSZ4v9Ekiibm1Xailvcb7kJGanZ9sB-soQF6KIgGo-o5f0F_N3y4mSifFfFkqKFxESZp363K4ri_7ejfnun_-z_ci5oXm9I6mlBNLxfy-RtIKebs3k5ggctKTOHK8iyLQgBuE1kNFI9ltMwVPNX9rcxOXMT14VLZXFyiqgnW6n1i38jXLWdRSnUtRhagpY5UbmS9PYuO9gZXK82OYwuPIiR108nW6mYIKZzo0jNvf4QYtVio9vObN3vDWKBt7H7LwQ9Pvy4U"/>
+</div>
+<div class="p-sm">
+<div class="flex justify-between items-start mb-1">
+<h4 class="font-label-bold text-on-surface">Skyline Rooftop</h4>
+<span class="text-tertiary font-label-bold">4.8</span>
+</div>
+<p class="text-secondary text-label-sm mb-3">2.1 miles • Multi-sport</p>
+<div class="flex justify-between items-center">
+<span class="text-primary font-label-bold">$40/hr</span>
+<button class="px-4 py-1.5 border-2 border-primary text-primary font-label-bold text-label-sm rounded-lg hover:bg-primary hover:text-on-primary transition-all">Book</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Featured Achievements / Sidebar for Desktop -->
+<div class="lg:col-span-12 grid grid-cols-1 md:grid-cols-3 gap-md mt-md">
+<div class="bg-gradient-to-br from-primary to-primary-container p-md rounded-2xl text-on-primary shadow-lg flex items-center justify-between">
+<div>
+<p class="text-label-sm opacity-80 uppercase tracking-widest mb-1">Personal Record</p>
+<h4 class="font-headline-sm">12 Sessions this Month</h4>
+<p class="text-label-sm mt-2 flex items-center gap-1"><span class="material-symbols-outlined text-[14px]" data-icon="military_tech">military_tech</span> Top 5% in LA</p>
+</div>
+<span class="material-symbols-outlined text-4xl opacity-50" data-icon="trending_up">trending_up</span>
+</div>
+<div class="bg-surface-container-high p-md rounded-2xl border border-outline-variant/30 flex items-center gap-4">
+<div class="w-12 h-12 rounded-full bg-tertiary/10 text-tertiary flex items-center justify-center">
+<span class="material-symbols-outlined" data-icon="verified">verified</span>
+</div>
+<div>
+<h4 class="font-label-bold">Verified Host Guarantee</h4>
+<p class="text-secondary text-label-sm">Safe &amp; certified facilities only.</p>
+</div>
+</div>
+<div class="bg-surface-container-high p-md rounded-2xl border border-outline-variant/30 flex items-center gap-4">
+<div class="w-12 h-12 rounded-full bg-secondary-container text-primary flex items-center justify-center">
+<span class="material-symbols-outlined" data-icon="schedule">schedule</span>
+</div>
+<div>
+<h4 class="font-label-bold">Instant Confirmation</h4>
+<p class="text-secondary text-label-sm">No waiting for host approval.</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Map View (Hidden by default) -->
+<div class="hidden h-[600px] w-full bg-surface-variant rounded-2xl overflow-hidden relative border border-outline-variant" id="mapView">
+<img class="w-full h-full object-cover grayscale opacity-50" data-location="Los Angeles" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDZq0AnBmsI0wbEXP8Q21TSrOuP6ghOVhiZiSzzNU5TpCO6y3ivcTdqu8DKnyaXpHzVQBSt41xFpDApzEy-PXlWlIg-e2eVxfWYT-mRmw63bjCHMwB9vIbfl0dBa-3bbfRTZ1OK3GUz_XmGQI4Z9xFjt-Db_i1Gnfn_U12bppZ0MSf6I2idtcD1iyA-9kHdT8KCihVAsry0KNlDAZIoFtGhkGLs8rJc7rMJLOB2KnOSDfHxQZDufrI8OyCjt8M3rg9io99XkcHNCgXl"/>
+<!-- Map UI Elements -->
+<div class="absolute inset-0 flex items-center justify-center">
+<!-- Marker 1 -->
+<div class="absolute top-[30%] left-[40%] group">
+<div class="w-10 h-10 bg-primary text-white rounded-full flex items-center justify-center shadow-lg border-2 border-white animate-bounce cursor-pointer">
+<span class="material-symbols-outlined text-[20px]" data-icon="sports_basketball">sports_basketball</span>
+</div>
+<div class="hidden group-hover:block absolute top-full left-1/2 -translate-x-1/2 mt-2 bg-white p-3 rounded-lg shadow-xl w-48 z-10">
+<p class="font-label-bold text-on-surface">Elite Pro Center</p>
+<p class="text-primary text-label-sm">$32/hr • 4.9 <span class="material-symbols-outlined text-[12px]" data-icon="star" style="font-variation-settings: 'FILL' 1;">star</span></p>
+</div>
+</div>
+<!-- Marker 2 -->
+<div class="absolute top-[50%] left-[60%] group">
+<div class="w-10 h-10 bg-secondary text-white rounded-full flex items-center justify-center shadow-lg border-2 border-white cursor-pointer">
+<span class="material-symbols-outlined text-[20px]" data-icon="sports_tennis">sports_tennis</span>
+</div>
+</div>
+</div>
+<div class="absolute bottom-6 left-1/2 -translate-x-1/2 bg-white/90 backdrop-blur px-6 py-3 rounded-full shadow-2xl flex items-center gap-4 border border-outline-variant">
+<p class="font-label-bold text-on-surface whitespace-nowrap">Swipe to see more results</p>
+<div class="w-px h-6 bg-outline-variant"></div>
+<button class="text-primary font-label-bold flex items-center gap-1">
+                        Recenter <span class="material-symbols-outlined" data-icon="my_location">my_location</span>
+</button>
+</div>
+</div>
+</div>
+</main>
+<!-- FAB: Only for Home/Explore screens -->
+<button class="fixed bottom-24 right-6 w-14 h-14 bg-primary text-on-primary rounded-full shadow-2xl flex items-center justify-center hover:scale-110 active:scale-95 transition-all z-40">
+<span class="material-symbols-outlined text-3xl" data-icon="add">add</span>
+</button>
+<!-- BottomNavBar -->
+<nav class="fixed bottom-0 left-0 w-full h-20 flex justify-around items-center px-4 pb-safe bg-surface border-t border-outline-variant shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.1)] rounded-t-xl z-50">
+<a class="flex flex-col items-center justify-center text-secondary pt-2 hover:bg-secondary-container/20 transition-all rounded-xl px-2" href="#">
+<span class="material-symbols-outlined" data-icon="home">home</span>
+<span class="font-label-sm text-label-sm">Home</span>
+</a>
+<a class="flex flex-col items-center justify-center text-primary font-label-bold border-t-2 border-primary pt-2 bg-secondary-container/10 px-2" href="#">
+<span class="material-symbols-outlined" data-icon="explore" style="font-variation-settings: 'FILL' 1;">explore</span>
+<span class="font-label-sm text-label-sm">Explore</span>
+</a>
+<a class="flex flex-col items-center justify-center text-secondary pt-2 hover:bg-secondary-container/20 transition-all rounded-xl px-2" href="#">
+<span class="material-symbols-outlined" data-icon="add_circle">add_circle</span>
+<span class="font-label-sm text-label-sm">Host</span>
+</a>
+<a class="flex flex-col items-center justify-center text-secondary pt-2 hover:bg-secondary-container/20 transition-all rounded-xl px-2" href="#">
+<span class="material-symbols-outlined" data-icon="event_available">event_available</span>
+<span class="font-label-sm text-label-sm">Bookings</span>
+</a>
+<a class="flex flex-col items-center justify-center text-secondary pt-2 hover:bg-secondary-container/20 transition-all rounded-xl px-2" href="#">
+<span class="material-symbols-outlined" data-icon="person">person</span>
+<span class="font-label-sm text-label-sm">Profile</span>
+</a>
+</nav>
+<script>
+        function toggleView(view) {
+            const list = document.getElementById('listView');
+            const map = document.getElementById('mapView');
+            const listBtn = document.getElementById('listBtn');
+            const mapBtn = document.getElementById('mapBtn');
+
+            if (view === 'list') {
+                list.classList.remove('hidden');
+                map.classList.add('hidden');
+                listBtn.classList.add('bg-surface', 'text-primary', 'shadow-sm');
+                listBtn.classList.remove('text-secondary');
+                mapBtn.classList.remove('bg-surface', 'text-primary', 'shadow-sm');
+                mapBtn.classList.add('text-secondary');
+            } else {
+                list.classList.add('hidden');
+                map.classList.remove('hidden');
+                mapBtn.classList.add('bg-surface', 'text-primary', 'shadow-sm');
+                mapBtn.classList.remove('text-secondary');
+                listBtn.classList.remove('bg-surface', 'text-primary', 'shadow-sm');
+                listBtn.classList.add('text-secondary');
+            }
+        }
+    </script>
+</body></html>

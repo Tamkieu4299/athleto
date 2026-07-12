@@ -6,20 +6,27 @@ class Settings(BaseSettings):
 
     app_name: str = "Sports Social Ecosystem"
     app_env: str = "development"
-    jwt_secret: str = "change-me"
+    jwt_secret: str
     jwt_issuer: str = "sports-social"
     jwt_expires_minutes: int = 60 * 24 * 3
-    postgres_dsn: str = "postgresql+psycopg://sports:sports@localhost:5432/sports"
-    mongo_dsn: str = "mongodb://localhost:27017"
-    elasticsearch_url: str = "http://localhost:9200"
+    postgres_dsn: str
+    mongo_dsn: str
+    elasticsearch_url: str
 
-    admin_email: str = "admin@sportssocial.app"
-    admin_password: str = "Admin@123!"
+    admin_email: str
+    admin_password: str
     admin_display_name: str = "Admin"
 
-    redis_url: str = "redis://localhost:6379/0"
-    kafka_bootstrap_servers: str = "localhost:9092"
+    redis_url: str
+    kafka_bootstrap_servers: str
     kafka_consumer_group_id: str = "athleto-workers"
+
+    s3_endpoint_url: str = ""
+    s3_access_key: str = ""
+    s3_secret_key: str = ""
+    s3_bucket: str = "athleto-media"
+    s3_region: str = "us-east-1"
+    s3_public_url: str = ""
 
     @property
     def postgres_async_dsn(self) -> str:

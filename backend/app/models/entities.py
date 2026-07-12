@@ -12,6 +12,7 @@ class UserRole(str, Enum):
     standard_user = "standard_user"
     coach = "coach"
     venue_owner = "venue_owner"
+    court_manager = "court_manager"
 
 
 class ApprovalMode(str, Enum):
@@ -96,6 +97,9 @@ class Venue(BaseModel):
     location: dict[str, Any]
     contact_phone: str | None = None
     status: str = "active"
+    description: str | None = None
+    images: list[dict[str, Any]] = Field(default_factory=list)
+    website: str | None = None
 
 
 class Court(BaseModel):
@@ -107,6 +111,12 @@ class Court(BaseModel):
     skill_level: str
     status: str = "open"
     location: dict[str, Any]
+    description: str | None = None
+    images: list[dict[str, Any]] = Field(default_factory=list)
+    price_per_hour: float | None = None
+    phone: str | None = None
+    opening_hours: dict[str, Any] = Field(default_factory=dict)
+    booking_slot_minutes: int = 60
 
 
 class Booking(BaseModel):
@@ -161,4 +171,55 @@ class ClassPost(BaseModel):
     session_id: str
     title: str
     description: str | None = None
+
+
+class VenueManager(BaseModel):
+    id: str
+    user_id: str
+    venue_id: str
+    role: str = "manager"
+    granted_at: datetime = Field(default_factory=datetime.utcnow)
+
+
+class CourtBlock(BaseModel):
+    id: str
+    court_id: str
+    start_time: datetime
+    end_time: datetime
+    reason: str
+    note: str | None = None
+    created_by: str
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+
+
+class CourtPost(BaseModel):
+    id: str
+    court_id: str
+    author_user_id: str
+    title: str
+    body: str
+    image_url: str | None = None
+    published_at: datetime = Field(default_factory=datetime.utcnow)
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+
+
+class CourtReview(BaseModel):
+    id: str
+    court_id: str
+    user_id: str
+    booking_id: str
+    rating: int = Field(ge=1, le=5)
+    comment: str | None = None
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+
+
+class Notification(BaseModel):
+    id: str
+    user_id: str
+    type: str
+    title: str
+    body: str
+    data: dict[str, Any] = Field(default_factory=dict)
+    read: bool = False
+    created_at: datetime = Field(default_factory=datetime.utcnow)
 

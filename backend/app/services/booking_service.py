@@ -100,6 +100,17 @@ class BookingService:
     def list_bookings(self) -> list[dict]:
         return self.bookings.list()
 
+    def list_bookings_for_court(self, court_id: str) -> list[dict]:
+        return self.bookings.list_for_court(court_id)
+
+    def update_booking_status(self, booking_id: str, status: str) -> dict:
+        booking = self.bookings.get(booking_id)
+        valid_statuses = ("pending", "confirmed", "cancelled")
+        if status not in valid_statuses:
+            from app.core.exceptions import ValidationError
+            raise ValidationError(f"Invalid status. Must be one of: {', '.join(valid_statuses)}")
+        return self.bookings.update(booking_id, {"status": status})
+
     def _parse_dt(self, value) -> datetime:
         if isinstance(value, datetime):
             return value

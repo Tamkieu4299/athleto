@@ -16,6 +16,9 @@ class AuthController extends ChangeNotifier {
   String? get accessToken => _accessToken;
   Map<String, dynamic>? get user => _user;
   Map<String, dynamic>? get profile => _profile;
+  String get userRole => (_user?['role'] as String?) ?? 'standard_user';
+  bool get isManager => userRole == 'court_manager' || userRole == 'venue_owner' || userRole == 'admin';
+  bool get isCoach => userRole == 'coach';
 
   Future<bool> login(ApiClient client, String email, String password) async {
     _isBusy = true;
@@ -43,12 +46,16 @@ class AuthController extends ChangeNotifier {
   }
 
   Future<bool> register(ApiClient client, String email, String password, String displayName, {String? phoneNumber}) async {
+    return registerWithRole(client, email, password, displayName, phoneNumber: phoneNumber);
+  }
+
+  Future<bool> registerWithRole(ApiClient client, String email, String password, String displayName, {String? phoneNumber, String? role}) async {
     _isBusy = true;
     _errorMessage = null;
     notifyListeners();
 
     try {
-      final session = await client.register(email, password, displayName, phoneNumber: phoneNumber);
+      final session = await client.registerWithRole(email, password, displayName, phoneNumber: phoneNumber, role: role);
       _accessToken = session.accessToken;
       _user = session.user;
       _profile = session.profile;
@@ -65,33 +72,6 @@ class AuthController extends ChangeNotifier {
       _isBusy = false;
       notifyListeners();
     }
-  }
-
-  void useLocalDemo() {
-    _accessToken = 'local-demo-token';
-    _user = {
-      'id': 'local_demo_user',
-      'email': 'demo@athleto.app',
-      'phone_number': '555-000-0000',
-      'role': 'standard_user',
-    };
-    _profile = {
-      'id': 'local_demo_profile',
-      'user_id': 'local_demo_user',
-      'display_name': 'Athleto Demo',
-      'bio': 'Coach, player, and session host',
-      'avatar_url': null,
-      'location': null,
-      'sports': <String>[],
-      'missions': <Map<String, dynamic>>[],
-      'achievements': <Map<String, dynamic>>[],
-      'media_items': <Map<String, dynamic>>[],
-      'review_history': <Map<String, dynamic>>[],
-      'created_at': null,
-    };
-    _isAuthenticated = true;
-    _errorMessage = null;
-    notifyListeners();
   }
 
   void signOut() {

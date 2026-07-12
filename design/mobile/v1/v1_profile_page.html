@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Athleto | User Profile</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+        .achievement-card:hover {
+            transform: translateY(-4px);
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #c3c5d9; border-radius: 10px; }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-variant": "#e0e3e5",
+                        "inverse-primary": "#b7c4ff",
+                        "surface-container-low": "#f2f4f6",
+                        "outline": "#737688",
+                        "primary": "#003ec7",
+                        "on-secondary": "#ffffff",
+                        "on-secondary-fixed": "#0d1c2f",
+                        "on-tertiary": "#ffffff",
+                        "secondary": "#515f74",
+                        "surface-bright": "#f7f9fb",
+                        "on-surface-variant": "#434656",
+                        "on-secondary-fixed-variant": "#3a485c",
+                        "tertiary-container": "#007550",
+                        "tertiary": "#005a3c",
+                        "on-primary": "#ffffff",
+                        "secondary-container": "#d5e3fd",
+                        "secondary-fixed-dim": "#b9c7e0",
+                        "surface": "#f7f9fb",
+                        "on-tertiary-fixed-variant": "#005236",
+                        "tertiary-fixed": "#6ffbbe",
+                        "secondary-fixed": "#d5e3fd",
+                        "outline-variant": "#c3c5d9",
+                        "on-tertiary-container": "#72fec0",
+                        "surface-container-high": "#e6e8ea",
+                        "tertiary-fixed-dim": "#4edea3",
+                        "on-background": "#191c1e",
+                        "on-primary-container": "#dfe3ff",
+                        "on-primary-fixed-variant": "#0038b6",
+                        "on-tertiary-fixed": "#002113",
+                        "inverse-on-surface": "#eff1f3",
+                        "error-container": "#ffdad6",
+                        "primary-fixed-dim": "#b7c4ff",
+                        "surface-container-highest": "#e0e3e5",
+                        "on-primary-fixed": "#001452",
+                        "surface-dim": "#d8dadc",
+                        "on-error": "#ffffff",
+                        "surface-tint": "#004ced",
+                        "surface-container": "#eceef0",
+                        "error": "#ba1a1a",
+                        "on-surface": "#191c1e",
+                        "inverse-surface": "#2d3133",
+                        "primary-fixed": "#dde1ff",
+                        "on-error-container": "#93000a",
+                        "primary-container": "#0052ff",
+                        "background": "#f7f9fb",
+                        "on-secondary-container": "#57657b",
+                        "surface-container-lowest": "#ffffff"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "base": "8px",
+                        "gutter": "20px",
+                        "xs": "4px",
+                        "sm": "12px",
+                        "container-max": "1280px",
+                        "xl": "64px",
+                        "md": "24px",
+                        "lg": "40px"
+                    },
+                    "fontFamily": {
+                        "label-bold": ["Inter"],
+                        "body-lg": ["Inter"],
+                        "display-lg-mobile": ["Montserrat"],
+                        "display-lg": ["Montserrat"],
+                        "label-sm": ["Inter"],
+                        "headline-sm": ["Montserrat"],
+                        "headline-md": ["Montserrat"],
+                        "body-md": ["Inter"]
+                    },
+                    "fontSize": {
+                        "label-bold": ["14px", {"lineHeight": "20px", "letterSpacing": "0.05em", "fontWeight": "600"}],
+                        "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                        "display-lg-mobile": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "800"}],
+                        "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "800"}],
+                        "label-sm": ["12px", {"lineHeight": "16px", "fontWeight": "500"}],
+                        "headline-sm": ["20px", {"lineHeight": "28px", "fontWeight": "700"}],
+                        "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "700"}],
+                        "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-surface font-body-md selection:bg-primary selection:text-white">
+<!-- Top Navigation -->
+<header class="fixed top-0 w-full z-50 bg-surface shadow-sm h-16 flex justify-between items-center px-gutter">
+<div class="flex items-center gap-4">
+<span class="font-display-lg-mobile text-display-lg-mobile font-extrabold text-primary tracking-tighter">Athleto</span>
+</div>
+<div class="flex items-center gap-4">
+<button class="p-2 hover:bg-surface-container-high transition-colors active:scale-95 duration-150 rounded-full">
+<span class="material-symbols-outlined text-primary">notifications</span>
+</button>
+<div class="w-10 h-10 rounded-full overflow-hidden border-2 border-primary">
+<img class="w-full h-full object-cover" data-alt="A professional close-up studio portrait of a charismatic male athlete with a confident smile. He is wearing high-performance navy blue sportswear against a clean, minimalist light-gray background. The lighting is soft and cinematic, highlighting his athletic features while maintaining the sleek, modern aesthetic of a premier sports brand." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAAn1aDavXSDPRBz5m-TvNhUGXSpNkBN69VpWTsAFGOQ-XvmZ4DP1OkUUy9zH85sUIKU-8yKzc_g1mw52bg_ha8-oDlCrNZN5gC_NR9am1PTppDPEqiudS1hXwF5LKnTppYkiq4dBuujRRbTo8qWpcRy4K4Tmj1GKE_fW2EWbLKuULZy3byuC93vGHKs5ITUhQkdJWoCuc7-QDSYYJHgM7RP17Nz9oc_W4CevUay-Bt_mius1nNqThQrcfz-Tf0XLsvMvVYYD3vH7nd"/>
+</div>
+</div>
+</header>
+<main class="pt-20 pb-32 px-4 md:px-lg max-w-container-max mx-auto">
+<!-- Profile Header Section -->
+<section class="relative mb-lg">
+<div class="h-48 md:h-64 rounded-xl overflow-hidden bg-surface-container-highest relative">
+<img class="w-full h-full object-cover opacity-80" data-alt="A panoramic wide-angle shot of a high-tech modern stadium during twilight. The vibrant electric blue stadium lights pierce through a soft hazy atmosphere. The grass is pristine and lush green, and the overall mood is intense, competitive, and cinematic, perfectly capturing the high-octane personality of the Athleto sports community." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBidGigAuxi0s0_QwaGfD76xPOJqeXn3vdJ2zNEVfqGmEHYsvulpZ6q4-Z00mySZKqbM5VyebTyltQOMBjZbckGAxR_0XPHoRpGWSQGh-ZSybrEYANhdMPtAB5yn1s8i4qM28kRFovy7mOYrr_gWyybNBFJ09J0ByEavsXktXyoyJKFEnr5OyC2tr9yNvt3wU1npUg3uz8eLROKQwrfskQzHw0CGU9wWf5X0qbvNCzjwLZx-X3B3E5yOU_gU-fZD05krHYiwglH-lI3"/>
+<div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+</div>
+<div class="flex flex-col md:flex-row items-end md:items-center px-4 -mt-16 md:-mt-20 relative z-10 gap-6">
+<div class="w-32 h-32 md:w-40 md:h-40 rounded-2xl border-4 border-surface overflow-hidden shadow-lg bg-surface">
+<img class="w-full h-full object-cover" data-alt="A high-quality, professional headshot of a focused male athlete. He has a determined expression and is wearing a dark blue moisture-wicking jersey. The background is a blurred athletic facility, suggesting a life of training and performance. The visual style is crisp and clean, utilizing a professional sports media palette." src="https://lh3.googleusercontent.com/aida-public/AB6AXuC1n8m8M0QJg70q0czzCvAxlfIbviP3aRP71gwE2MjjJSEY9XH8fdI_SMezCmmpFPJm2kuKiQlIQ0kJdN3dFwPQIQ2D4wPrpTFIZyM-_CkiSwks1IbBXAG2YAUonZ3WY9v8WnS-jr6mop3J74Au8w-TH6wf7GXsNUO_UpB7fTNCqamoiesLTSYXmbCyaAUR51tlqr49OzHbTJTMuJz9M8mIjdZ_D5pwRquiNznETrJlKL5v42CSEPxb_HSwmRhM6BHUgk6KxE_3VK8w"/>
+</div>
+<div class="flex-1 pb-2">
+<h1 class="font-headline-md text-headline-md-mobile md:text-headline-md text-on-surface md:text-white drop-shadow-sm">Marcus Chen</h1>
+<p class="font-body-md text-secondary md:text-surface-variant mb-2">Midfielder | Competitive Level | Seattle, WA</p>
+<div class="flex gap-2">
+<span class="px-3 py-1 bg-primary text-white font-label-bold text-label-bold rounded-full">PRO MEMBER</span>
+<span class="px-3 py-1 bg-tertiary text-on-tertiary font-label-bold text-label-bold rounded-full">TOP 1% RANKED</span>
+</div>
+</div>
+<div class="flex gap-2 pb-2">
+<button class="bg-primary text-white font-label-bold text-label-bold px-6 py-2 rounded-xl active:scale-95 transition-all shadow-md">Follow</button>
+<button class="border-2 border-outline-variant bg-surface/50 glass-effect text-on-surface font-label-bold text-label-bold px-6 py-2 rounded-xl active:scale-95 transition-all">Message</button>
+</div>
+</div>
+</section>
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter">
+<!-- Left Column: Bio & Stats -->
+<aside class="lg:col-span-4 space-y-gutter">
+<!-- Bio Card -->
+<div class="bg-surface p-md rounded-xl shadow-sm border border-surface-container-high">
+<h3 class="font-headline-sm text-headline-sm mb-sm text-primary">About</h3>
+<p class="text-on-surface-variant font-body-md leading-relaxed">
+                        Former collegiate soccer player now dominating the local recreational leagues. I play for the love of the game and the thrill of the win. Always looking for high-intensity matches.
+                    </p>
+</div>
+<!-- Stats Bento Grid -->
+<div class="grid grid-cols-2 gap-sm">
+<div class="bg-primary-container p-md rounded-xl text-center shadow-[0_4px_12px_rgba(0,62,199,0.1)]">
+<p class="font-label-bold text-label-bold text-on-primary-fixed-variant uppercase">Matches</p>
+<p class="font-display-lg-mobile text-display-lg-mobile text-primary">142</p>
+</div>
+<div class="bg-tertiary-container p-md rounded-xl text-center shadow-[0_4px_12px_rgba(0,117,80,0.1)]">
+<p class="font-label-bold text-label-bold text-on-tertiary-fixed-variant uppercase">Win Rate</p>
+<p class="font-display-lg-mobile text-display-lg-mobile text-tertiary-fixed">68%</p>
+</div>
+<div class="bg-surface p-md rounded-xl text-center border border-surface-container-high">
+<p class="font-label-bold text-label-bold text-secondary uppercase">Goals</p>
+<p class="font-headline-md text-headline-md text-on-surface">54</p>
+</div>
+<div class="bg-surface p-md rounded-xl text-center border border-surface-container-high">
+<p class="font-label-bold text-label-bold text-secondary uppercase">Assists</p>
+<p class="font-headline-md text-headline-md text-on-surface">89</p>
+</div>
+</div>
+<!-- Daily Missions -->
+<div class="bg-inverse-surface p-md rounded-xl shadow-xl">
+<div class="flex justify-between items-center mb-md">
+<h3 class="font-headline-sm text-headline-sm text-inverse-primary">Daily Missions</h3>
+<span class="text-tertiary-fixed font-label-bold text-label-bold">2/3 DONE</span>
+</div>
+<div class="space-y-4">
+<div class="flex items-center gap-4">
+<div class="w-10 h-10 rounded-full bg-tertiary flex items-center justify-center text-on-tertiary">
+<span class="material-symbols-outlined">check</span>
+</div>
+<div class="flex-1">
+<p class="text-white font-label-bold">Morning 5km Run</p>
+<div class="w-full bg-white/10 h-1.5 rounded-full mt-1 overflow-hidden">
+<div class="bg-tertiary-fixed h-full w-full"></div>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<div class="w-10 h-10 rounded-full bg-tertiary flex items-center justify-center text-on-tertiary">
+<span class="material-symbols-outlined">check</span>
+</div>
+<div class="flex-1">
+<p class="text-white font-label-bold">Hydration Goal (3L)</p>
+<div class="w-full bg-white/10 h-1.5 rounded-full mt-1 overflow-hidden">
+<div class="bg-tertiary-fixed h-full w-full"></div>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<div class="w-10 h-10 rounded-full bg-surface-variant flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined">sprint</span>
+</div>
+<div class="flex-1">
+<p class="text-surface-variant font-label-bold">10 High-Intensity Sprints</p>
+<div class="w-full bg-white/10 h-1.5 rounded-full mt-1 overflow-hidden">
+<div class="bg-primary h-full w-2/5"></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</aside>
+<!-- Right Column: Media, Achievements, Reviews -->
+<div class="lg:col-span-8 space-y-gutter">
+<!-- Tab Navigation -->
+<nav class="flex gap-lg border-b border-outline-variant overflow-x-auto pb-px">
+<button class="font-label-bold text-label-bold text-primary border-b-2 border-primary pb-3 whitespace-nowrap">Highlights</button>
+<button class="font-label-bold text-label-bold text-secondary hover:text-primary pb-3 transition-colors whitespace-nowrap">Trophy Cabinet</button>
+<button class="font-label-bold text-label-bold text-secondary hover:text-primary pb-3 transition-colors whitespace-nowrap">Teammate Reviews</button>
+</nav>
+<!-- Highlights Grid (Asymmetric) -->
+<div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+<div class="col-span-2 row-span-2 rounded-xl overflow-hidden group relative">
+<img class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" data-alt="An action-packed photography of a soccer player mid-air during a dynamic overhead kick. The stadium crowd is a blur of motion in the background. The lighting is dramatic, high-contrast, and focuses on the player's athletic form. The color palette is dominated by deep blues and vibrant greens, evoking a professional sports highlight feel." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBYF_PcPJr0aY-WcekP1TjdRc69m56AZjLyek2TX64ltALlKtq2OlHcETm7awIS28YmkkffMZ_tswXvsarvTp6z_ZH01dh3o939BuyeAUFCMBMKaINSGXdPxTsDBER9_iOUAwi6iR2hx4turEDzQlnVVu8KBhU1RJrQP92TzoyIvvuAq1CExzUqJlQU8PemZErM_OuQf6CKoIj2ELLCxlHuBa7W2JIMdftDCTqEv7DLg6rd0u7nuatYPcuOYn7pRSXj5OtJfedajvF3"/>
+<div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-md">
+<p class="text-white font-label-bold">Last Minute Winner - Season Finals</p>
+</div>
+<div class="absolute top-4 right-4 bg-primary text-white p-2 rounded-full shadow-lg">
+<span class="material-symbols-outlined">play_arrow</span>
+</div>
+</div>
+<div class="aspect-square rounded-xl overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="A close-up aesthetic shot of professional soccer cleats resting on a damp, perfectly manicured soccer pitch. Water droplets are visible on the blades of grass. The lighting is low-angle, golden hour light, creating long shadows and a sense of calm before a major competition. The style is modern, minimalist, and very athletic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDAbPbuY4D0BJi_OtHcrWh0HlZPDgnERPS7OHCovwrt8m-uglIzvGuUsgy3TNv0j3c0lL55xvw_OwZzIHJjICSrm4Dx4r7Bh6n-_r48u0rCoejhxA0xKPqW2iWgrgO6P4nscmQAraHbbZpJbpGRRNucsYk06asVgmDpJhxcTsBd1HOyJXY17hBZ6cO3Bhahfh2qbTDejVpu7IfQB7xVxrB4MFwvaybkPw1EN5p5xZS6YfkbTAo1vohmBV8HckY1MPVY4BSToy5b4fu6"/>
+</div>
+<div class="aspect-square rounded-xl overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="A group of athletes celebrating a victory together in a modern locker room. They are wearing team uniforms with Athleto branding visible. The lighting is warm and energetic, capturing the essence of camaraderie and team spirit. The scene is full of joy and high-octane celebration, echoing the social competition aspect of the brand." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCKUUdMRhwggtStOGV6xeU6_u4Y7QfsA6o8z3NKGH4X1ocTJ9JAE9nYQ-VdSCU0vODR0je1f7yvGwNJOsI9bIyIIk_-cQ-bh8QW2BSM_IjmmOZsYg3Zk3rfDWvOWs0HchWyuw_NetrNyn7cABMwk8-enDcvz664GfgHDVVapsrlULnljgn7SGmaKq9x7by_lDoJugyAlgS4TM1iotgofOSu0_-rZiAw7IP0gXKXmiWvHh5DOtFxt2b0H5HByEE-TJ-qNYF1inAyzFmY"/>
+</div>
+</div>
+<!-- Trophy Cabinet (Strava Style) -->
+<div class="pt-lg">
+<div class="flex justify-between items-center mb-md">
+<h3 class="font-headline-sm text-headline-sm">Trophy Cabinet</h3>
+<a class="text-primary font-label-bold text-label-bold flex items-center gap-1 hover:underline" href="#">View All <span class="material-symbols-outlined text-[18px]">chevron_right</span></a>
+</div>
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+<div class="achievement-card bg-surface border border-surface-container-high p-md rounded-xl flex flex-col items-center text-center">
+<div class="w-16 h-16 rounded-full bg-secondary-container flex items-center justify-center mb-sm">
+<span class="material-symbols-outlined text-primary text-[32px]" data-weight="fill">emoji_events</span>
+</div>
+<p class="font-label-bold text-label-bold text-on-surface">League MVP</p>
+<p class="text-label-sm text-secondary">Winter 2023</p>
+</div>
+<div class="achievement-card bg-surface border border-surface-container-high p-md rounded-xl flex flex-col items-center text-center">
+<div class="w-16 h-16 rounded-full bg-tertiary-fixed flex items-center justify-center mb-sm">
+<span class="material-symbols-outlined text-tertiary text-[32px]" data-weight="fill">bolt</span>
+</div>
+<p class="font-label-bold text-label-bold text-on-surface">Speed Demon</p>
+<p class="text-label-sm text-secondary">32 km/h top speed</p>
+</div>
+<div class="achievement-card bg-surface border border-surface-container-high p-md rounded-xl flex flex-col items-center text-center">
+<div class="w-16 h-16 rounded-full bg-primary-fixed flex items-center justify-center mb-sm">
+<span class="material-symbols-outlined text-primary text-[32px]" data-weight="fill">groups</span>
+</div>
+<p class="font-label-bold text-label-bold text-on-surface">Team Player</p>
+<p class="text-label-sm text-secondary">50 Assists Milestone</p>
+</div>
+<div class="achievement-card bg-surface border border-surface-container-high p-md rounded-xl flex flex-col items-center text-center">
+<div class="w-16 h-16 rounded-full bg-outline-variant flex items-center justify-center mb-sm opacity-50">
+<span class="material-symbols-outlined text-outline text-[32px]">fitness_center</span>
+</div>
+<p class="font-label-bold text-label-bold text-outline">Iron Man</p>
+<p class="text-label-sm text-outline">In Progress...</p>
+</div>
+</div>
+</div>
+<!-- Teammate Reviews -->
+<div class="pt-lg">
+<h3 class="font-headline-sm text-headline-sm mb-md">Teammate Reviews</h3>
+<div class="space-y-4">
+<div class="bg-surface p-md rounded-xl border border-surface-container-high shadow-sm">
+<div class="flex justify-between items-start mb-2">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full overflow-hidden bg-surface-container-highest">
+<img class="w-full h-full object-cover" data-alt="A professional portrait of a smiling male athlete with short hair, wearing a white sports polo. The lighting is bright and natural, set in an outdoor athletic environment. The style is clean and reinforces the professional community aspect of the Athleto brand." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD4K-tn1xiFM4ZSOYGUJZ5TXZb7FKhC4tBrvpoArJ6sfX4xvGtueVtPXQOdMI-AORiS9uGbphS6fTJFgsC6gVXm96GwhniCRMQW4qycU1HyJa_fJa0m7ymsRHLk7s929s5ZPKciSx5L4xJBZlJjpfG-hEZo1sDQbCO_VPocJnaVxvtnY2BdY5PejZ-3WHOeTaKpRkaIASDJw7XzFhoTaqNc-mnEHoSxMyH1-QxorpX5cI9d_nbkT2jN1ZaA4CVR-JvSGMQd-kbbptAj"/>
+</div>
+<div>
+<p class="font-label-bold">Sarah Jenkins</p>
+<p class="text-label-sm text-secondary">Teammate • Oct 12, 2023</p>
+</div>
+</div>
+<div class="flex text-tertiary">
+<span class="material-symbols-outlined" data-weight="fill">star</span>
+<span class="material-symbols-outlined" data-weight="fill">star</span>
+<span class="material-symbols-outlined" data-weight="fill">star</span>
+<span class="material-symbols-outlined" data-weight="fill">star</span>
+<span class="material-symbols-outlined" data-weight="fill">star</span>
+</div>
+</div>
+<p class="text-on-surface-variant italic">"Marcus is a game changer. His vision on the pitch is unparalleled and he's always encouraging the rest of the team. Absolute joy to play with!"</p>
+</div>
+<div class="bg-surface p-md rounded-xl border border-surface-container-high shadow-sm">
+<div class="flex justify-between items-start mb-2">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full overflow-hidden bg-surface-container-highest">
+<img class="w-full h-full object-cover" data-alt="A portrait of a male athlete with a focused and friendly expression. He is wearing a dark gray moisture-wicking training shirt. The background is a minimalist, modern gym with high-end equipment softly blurred. The image conveys a sense of dedication and sportsmanship." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAhu0XfCbXYs7IsbeKewzxVbn8VCY5603yK6KOi3mYM5xKQrIzjtYAI_iUyUoLhaPUAB42TcXE7btDIKVSQ3DqXPTn927gNA6c5quZs26j5RPBk0oA8gGBF-xr2Dl1fyVGJRZ9QEqaFmU36OpU5cdQpIKSRgGX-rbkOAGqWLd6WULAggZSxN4oo2x8eeg87BXEtgwN8q2VmPgx4-i4WTuVObdZhLCcAnFrJ93GpyhUoU867uuLWMoqkYUesToxxa0QwpPrelTMqfcxL"/>
+</div>
+<div>
+<p class="font-label-bold">David Rivera</p>
+<p class="text-label-sm text-secondary">Teammate • Sep 28, 2023</p>
+</div>
+</div>
+<div class="flex text-tertiary">
+<span class="material-symbols-outlined" data-weight="fill">star</span>
+<span class="material-symbols-outlined" data-weight="fill">star</span>
+<span class="material-symbols-outlined" data-weight="fill">star</span>
+<span class="material-symbols-outlined" data-weight="fill">star</span>
+<span class="material-symbols-outlined">star</span>
+</div>
+</div>
+<p class="text-on-surface-variant italic">"Aggressive but fair. He plays with a lot of heart. We won the local cup thanks to his leadership in the midfield."</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- Bottom Navigation Bar -->
+<nav class="fixed bottom-0 left-0 w-full h-20 flex justify-around items-center px-4 pb-safe bg-surface border-t border-outline-variant shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.1)] z-50">
+<a class="flex flex-col items-center justify-center text-secondary pt-2 hover:bg-secondary-container/20 transition-all rounded-xl px-4" href="#">
+<span class="material-symbols-outlined">home</span>
+<span class="font-label-sm text-label-sm mt-1">Home</span>
+</a>
+<a class="flex flex-col items-center justify-center text-secondary pt-2 hover:bg-secondary-container/20 transition-all rounded-xl px-4" href="#">
+<span class="material-symbols-outlined">explore</span>
+<span class="font-label-sm text-label-sm mt-1">Explore</span>
+</a>
+<a class="flex flex-col items-center justify-center text-primary font-label-bold border-t-2 border-primary pt-2 px-4" href="#">
+<span class="material-symbols-outlined" data-weight="fill">person</span>
+<span class="font-label-sm text-label-sm mt-1">Profile</span>
+</a>
+<a class="flex flex-col items-center justify-center text-secondary pt-2 hover:bg-secondary-container/20 transition-all rounded-xl px-4" href="#">
+<span class="material-symbols-outlined">event_available</span>
+<span class="font-label-sm text-label-sm mt-1">Bookings</span>
+</a>
+</nav>
+<script>
+        // Simple Interaction logic
+        document.querySelectorAll('nav a').forEach(link => {
+            link.addEventListener('click', function(e) {
+                // If it's not the profile link, let's pretend to navigate
+                if (!this.innerText.includes('Profile')) {
+                    // This is just a UI demo, so no actual routing
+                }
+            });
+        });
+
+        // Daily Mission Hover Effect
+        const missions = document.querySelectorAll('.bg-inverse-surface > div.space-y-4 > div');
+        missions.forEach(mission => {
+            mission.addEventListener('mouseenter', () => {
+                mission.style.transform = 'translateX(4px)';
+                mission.style.transition = 'transform 0.2s ease';
+            });
+            mission.addEventListener('mouseleave', () => {
+                mission.style.transform = 'translateX(0)';
+            });
+        });
+    </script>
+</body></html>

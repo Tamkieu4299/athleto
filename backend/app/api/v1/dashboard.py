@@ -2,8 +2,9 @@ from __future__ import annotations
 
 from collections import Counter
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 
+from app.api.deps.auth import get_current_user
 from app.api.v1.schemas import (
     DashboardAgendaItem,
     DashboardApprovalItem,
@@ -21,7 +22,7 @@ router = APIRouter(prefix="/dashboard", tags=["dashboard"])
 
 
 @router.get("/summary", response_model=DashboardSummary)
-def get_summary() -> DashboardSummary:
+def get_summary(current_user: dict = Depends(get_current_user)) -> DashboardSummary:
     metrics = _build_metrics()
     court_availability = _build_court_availability()
     venues = _build_venues()

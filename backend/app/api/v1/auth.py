@@ -9,7 +9,7 @@ service = AuthService()
 
 @router.post("/register", response_model=AuthResponse)
 def register(payload: RegisterRequest):
-    return service.register(payload.email, payload.password, payload.phone_number, payload.display_name)
+    return service.register(payload.email, payload.password, payload.phone_number, payload.display_name, role=payload.role.value if payload.role else None)
 
 
 @router.post("/login", response_model=AuthResponse)

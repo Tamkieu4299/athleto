@@ -8,11 +8,7 @@ class SessionPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final sessions = ref.watch(sessionsProvider).valueOrNull ?? const [
-      {'title': 'Open Match', 'sport_type': 'Basketball', 'skill_level': 'Intermediate', 'approval_mode': 'auto_accept', 'status': 'open'},
-      {'title': 'Club Session', 'sport_type': 'Running', 'skill_level': 'All levels', 'approval_mode': 'manual_verify', 'status': 'open'},
-      {'title': 'Coach Class', 'sport_type': 'Tennis', 'skill_level': 'Advanced', 'approval_mode': 'manual_verify', 'status': 'scheduled'},
-    ];
+    final sessions = ref.watch(sessionsProvider).valueOrNull ?? [];
 
     return ListView(
       padding: const EdgeInsets.all(16),

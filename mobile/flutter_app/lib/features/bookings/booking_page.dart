@@ -8,55 +8,92 @@ class BookingPage extends ConsumerWidget {
 
   const BookingPage({
     super.key,
-    this.bookings = const [
-      {'title': 'Court Booking', 'meta': 'Confirmed • Today 5:30 PM • Sunset Park Court', 'status': 'Confirmed', 'accent': Color(0xFF005A3C), 'icon': Icons.calendar_month},
-      {'title': 'Session Approval', 'meta': 'Pending • Host review required • Tennis Challenge', 'status': 'Pending', 'accent': Color(0xFF003EC7), 'icon': Icons.groups},
-      {'title': 'Class Reservation', 'meta': 'Confirmed • Saturday 10:00 AM • Coach Workspace', 'status': 'Confirmed', 'accent': Color(0xFF0D1C2F), 'icon': Icons.school},
-    ],
+    this.bookings = const [],
   });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final fallbackBookings = ref.watch(bookingsProvider).valueOrNull ?? const [];
-    final List<Map<String, dynamic>> items = bookings.isNotEmpty ? bookings : fallbackBookings
-        .map(
-          (booking) => {
-            'title': booking['title']?.toString() ?? 'Booking',
-            'meta': booking['meta']?.toString() ?? '${booking['court_id']?.toString() ?? ''} • ${booking['start_time']?.toString() ?? ''}',
-            'status': booking['status']?.toString() ?? 'Pending',
-            'accent': booking['status']?.toString() == 'confirmed' ? const Color(0xFF005A3C) : const Color(0xFF003EC7),
-            'icon': Icons.calendar_month,
-          },
-        )
-        .toList();
+    final apiBookings = ref.watch(bookingsProvider).valueOrNull ?? const [];
+
+    final courtBookings = apiBookings.where((b) => b['court_id'] != null).toList();
+    final sessionBookings = bookings.isNotEmpty
+        ? bookings
+        : apiBookings.where((b) => b['court_id'] == null).toList().map((b) => {
+              'title': b['title']?.toString() ?? 'Booking',
+              'meta': b['meta']?.toString() ?? '${b['session_id'] ?? ''} • ${b['start_time'] ?? ''}',
+              'status': b['status']?.toString() ?? 'Pending',
+              'accent': b['status']?.toString() == 'confirmed' ? const Color(0xFF005A3C) : const Color(0xFF003EC7),
+              'icon': Icons.calendar_month,
+            }).toList();
+
+    final totalConfirmed = apiBookings.where((b) => b['status']?.toString() == 'confirmed').length;
+    final totalPending = apiBookings.where((b) => b['status']?.toString() == 'pending').length;
+    final totalCourts = courtBookings.length;
 
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
         const _Header(),
         const SizedBox(height: 16),
-        const _SearchBox(),
-        const SizedBox(height: 16),
-        const _FilterRow(),
-        const SizedBox(height: 16),
-        const _BookingSummaryCard(),
-        const SizedBox(height: 16),
-        _SectionTitle(title: 'Upcoming bookings'),
-        const SizedBox(height: 12),
-        ...items.map(
-          (booking) => Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: _BookingCard(
-              title: booking['title']?.toString() ?? '',
-              meta: booking['meta']?.toString() ?? '',
-              status: booking['status']?.toString() ?? 'Pending',
-              accent: booking['accent'] as Color? ?? const Color(0xFF003EC7),
-              icon: booking['icon'] as IconData? ?? Icons.calendar_month,
+        _BookingSummaryCard(
+          confirmed: totalConfirmed.toString(),
+          pending: totalPending.toString(),
+          courts: totalCourts.toString(),
+        ),
+        if (courtBookings.isNotEmpty) ...[
+          const SizedBox(height: 24),
+          const _SectionTitle(title: 'Court Bookings'),
+          const SizedBox(height: 12),
+          ...courtBookings.map(
+            (booking) => Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: _BookingCard(
+                title: _formatCourtName(booking['court_id']?.toString() ?? ''),
+                meta: '${booking['start_time']?.toString()?.substring(0, 16) ?? ''} — ${booking['end_time']?.toString()?.substring(11, 16) ?? ''}',
+                status: booking['status']?.toString() ?? 'pending',
+                accent: booking['status']?.toString() == 'confirmed' ? const Color(0xFF005A3C) : const Color(0xFF003EC7),
+                icon: Icons.sports_tennis,
+              ),
             ),
           ),
-        ),
+        ],
+        if (sessionBookings.isNotEmpty) ...[
+          const SizedBox(height: 24),
+          const _SectionTitle(title: 'Session Bookings'),
+          const SizedBox(height: 12),
+          ...sessionBookings.map(
+            (booking) => Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: _BookingCard(
+                title: booking['title']?.toString() ?? '',
+                meta: booking['meta']?.toString() ?? '',
+                status: booking['status']?.toString() ?? 'Pending',
+                accent: booking['accent'] as Color? ?? const Color(0xFF003EC7),
+                icon: booking['icon'] as IconData? ?? Icons.calendar_month,
+              ),
+            ),
+          ),
+        ],
+        if (courtBookings.isEmpty && sessionBookings.isEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 48),
+            child: Column(
+              children: [
+                Icon(Icons.event_available_outlined, size: 64, color: Colors.grey[400]),
+                const SizedBox(height: 16),
+                Text('No bookings yet', style: TextStyle(color: Colors.grey[600], fontSize: 16)),
+                const SizedBox(height: 8),
+                Text('Discover courts and book your first session!', style: TextStyle(color: Colors.grey[500])),
+              ],
+            ),
+          ),
       ],
     );
+  }
+
+  String _formatCourtName(String courtId) {
+    if (courtId.length > 12) return 'Court ${courtId.substring(courtId.length - 4)}';
+    return 'Court $courtId';
   }
 }
 
@@ -77,7 +114,7 @@ class _Header extends StatelessWidget {
         ),
         const SizedBox(height: 6),
         const Text(
-          'See your booking queue, approvals, and court reservations in one place.',
+          'Track your court reservations and session bookings in one place.',
           style: TextStyle(color: Color(0xFF515F74), height: 1.4),
         ),
       ],
@@ -85,73 +122,11 @@ class _Header extends StatelessWidget {
   }
 }
 
-class _SearchBox extends StatelessWidget {
-  const _SearchBox();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      decoration: BoxDecoration(
-        color: const Color(0xFFF2F4F6),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFFE0E3E5)),
-      ),
-      child: const Row(
-        children: [
-          Icon(Icons.search, color: Color(0xFF737688)),
-          SizedBox(width: 12),
-          Expanded(
-            child: TextField(
-              decoration: InputDecoration(
-                hintText: 'Search bookings, courts, or sessions...',
-                border: InputBorder.none,
-              ),
-            ),
-          ),
-          Icon(Icons.tune, color: Color(0xFF003EC7)),
-        ],
-      ),
-    );
-  }
-}
-
-class _FilterRow extends StatelessWidget {
-  const _FilterRow();
-
-  @override
-  Widget build(BuildContext context) {
-    return Wrap(
-      spacing: 8,
-      runSpacing: 8,
-      children: const [
-        _FilterChip(label: 'All'),
-        _FilterChip(label: 'Confirmed'),
-        _FilterChip(label: 'Pending'),
-        _FilterChip(label: 'Courts'),
-      ],
-    );
-  }
-}
-
-class _FilterChip extends StatelessWidget {
-  final String label;
-  const _FilterChip({required this.label});
-
-  @override
-  Widget build(BuildContext context) {
-    return Chip(
-      backgroundColor: const Color(0xFFE3E8FF),
-      label: Text(
-        label,
-        style: const TextStyle(color: Color(0xFF003EC7), fontWeight: FontWeight.w600),
-      ),
-    );
-  }
-}
-
 class _BookingSummaryCard extends StatelessWidget {
-  const _BookingSummaryCard();
+  final String confirmed;
+  final String pending;
+  final String courts;
+  const _BookingSummaryCard({required this.confirmed, required this.pending, required this.courts});
 
   @override
   Widget build(BuildContext context) {
@@ -166,32 +141,32 @@ class _BookingSummaryCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(22),
         boxShadow: [
           BoxShadow(
-            color: Colors.blue.withOpacity(0.18),
+            color: Colors.blue.withValues(alpha: 0.18),
             blurRadius: 18,
             offset: const Offset(0, 8),
           ),
         ],
       ),
-      child: const Column(
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          const Text(
             'Booking Queue',
             style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 18),
           ),
-          SizedBox(height: 6),
-          Text(
-            'Track approvals, confirmed slots, and court reservations in one place.',
+          const SizedBox(height: 6),
+          const Text(
+            'Track approvals, confirmed slots, and court reservations.',
             style: TextStyle(color: Colors.white70, height: 1.35),
           ),
-          SizedBox(height: 14),
+          const SizedBox(height: 14),
           Row(
             children: [
-              Expanded(child: _MiniStat(label: 'Confirmed', value: '18')),
-              SizedBox(width: 12),
-              Expanded(child: _MiniStat(label: 'Pending', value: '4')),
-              SizedBox(width: 12),
-              Expanded(child: _MiniStat(label: 'Courts', value: '12')),
+              Expanded(child: _MiniStat(label: 'Confirmed', value: confirmed)),
+              const SizedBox(width: 12),
+              Expanded(child: _MiniStat(label: 'Pending', value: pending)),
+              const SizedBox(width: 12),
+              Expanded(child: _MiniStat(label: 'Courts', value: courts)),
             ],
           ),
         ],
@@ -210,7 +185,7 @@ class _MiniStat extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.12),
+        color: Colors.white.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: Colors.white24),
       ),
@@ -255,7 +230,8 @@ class _BookingCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isPending = status == 'Pending';
+    final isPending = status == 'pending' || status == 'Pending';
+    final displayStatus = status[0].toUpperCase() + status.substring(1);
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -269,7 +245,7 @@ class _BookingCard extends StatelessWidget {
             width: 48,
             height: 48,
             decoration: BoxDecoration(
-              color: accent.withOpacity(0.12),
+              color: accent.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(14),
             ),
             child: Icon(icon, color: accent),
@@ -281,7 +257,7 @@ class _BookingCard extends StatelessWidget {
               children: [
                 Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
                 const SizedBox(height: 2),
-                Text(meta, style: const TextStyle(color: Color(0xFF515F74))),
+                Text(meta, style: const TextStyle(color: Color(0xFF515F74)), maxLines: 1, overflow: TextOverflow.ellipsis),
               ],
             ),
           ),
@@ -292,7 +268,7 @@ class _BookingCard extends StatelessWidget {
               borderRadius: BorderRadius.circular(999),
             ),
             child: Text(
-              status,
+              displayStatus,
               style: TextStyle(
                 color: isPending ? const Color(0xFF003EC7) : const Color(0xFF005A3C),
                 fontWeight: FontWeight.w700,

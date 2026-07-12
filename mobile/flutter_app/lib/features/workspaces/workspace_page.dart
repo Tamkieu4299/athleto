@@ -9,11 +9,26 @@ class WorkspacePage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final workspaces = ref.watch(workspacesProvider).valueOrNull ?? const [
-      {'name': 'Coach Workspace', 'workspace_type': 'coach', 'status': 'active'},
-      {'name': 'Venue Workspace', 'workspace_type': 'venue', 'status': 'active'},
-      {'name': 'Club Workspace', 'workspace_type': 'club', 'status': 'active'},
-    ];
+    final auth = ref.watch(authProvider);
+    if (!auth.isManager && !auth.isCoach) {
+      return ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          _Header(),
+          const SizedBox(height: 32),
+          Center(
+            child: Column(
+              children: [
+                const Icon(Icons.lock_outline, size: 48, color: Color(0xFF515F74)),
+                const SizedBox(height: 12),
+                Text('Workspaces are for coaches and venue managers.', style: TextStyle(color: Colors.grey[600])),
+              ],
+            ),
+          ),
+        ],
+      );
+    }
+    final workspaces = ref.watch(workspacesProvider).valueOrNull ?? [];
 
     return ListView(
       padding: const EdgeInsets.all(16),
