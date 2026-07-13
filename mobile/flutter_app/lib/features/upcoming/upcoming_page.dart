@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../state/app_state.dart';
 import '../../shared/notification_scheduler.dart';
+import '../sessions/session_group_page.dart';
 
 class UpcomingPage extends ConsumerStatefulWidget {
   const UpcomingPage({super.key});
@@ -226,90 +227,101 @@ class _SessionCard extends StatelessWidget {
     final approvalLabel = approvalMode == 'manual_verify' ? 'Approval required' : 'Open';
     final timeDisplay = startsAt.length >= 16 ? startsAt.substring(11, 16) : '';
     final dateDisplay = startsAt.length >= 10 ? startsAt.substring(5, 10) : '';
+    final sessionId = session['id']?.toString() ?? '';
 
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFFC3C5D9)),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 52,
-            height: 52,
-            decoration: BoxDecoration(
-              color: const Color(0xFF003EC7).withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  dateDisplay,
-                  style: const TextStyle(
-                    color: Color(0xFF003EC7),
-                    fontWeight: FontWeight.w800,
-                    fontSize: 13,
-                  ),
-                ),
-                Text(
-                  timeDisplay,
-                  style: const TextStyle(
-                    color: Color(0xFF003EC7),
-                    fontWeight: FontWeight.w600,
-                    fontSize: 11,
-                  ),
-                ),
-              ],
-            ),
+    return GestureDetector(
+      onTap: () {
+        if (sessionId.isEmpty) return;
+        Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => SessionGroupPage(sessionId: sessionId, sessionTitle: title),
           ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                const SizedBox(height: 4),
-                Row(
-                  children: [
-                    Icon(Icons.sports_soccer, size: 13, color: Colors.grey[500]),
-                    const SizedBox(width: 4),
-                    Text(
-                      sportType,
-                      style: TextStyle(color: Colors.grey[600], fontSize: 12),
+        );
+      },
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: const Color(0xFFC3C5D9)),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 52,
+              height: 52,
+              decoration: BoxDecoration(
+                color: const Color(0xFF003EC7).withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    dateDisplay,
+                    style: const TextStyle(
+                      color: Color(0xFF003EC7),
+                      fontWeight: FontWeight.w800,
+                      fontSize: 13,
                     ),
-                    const SizedBox(width: 10),
-                    Icon(Icons.person_outline, size: 13, color: Colors.grey[500]),
-                    const SizedBox(width: 4),
-                    Text(
-                      hostName,
-                      style: TextStyle(color: Colors.grey[600], fontSize: 12),
+                  ),
+                  Text(
+                    timeDisplay,
+                    style: const TextStyle(
+                      color: Color(0xFF003EC7),
+                      fontWeight: FontWeight.w600,
+                      fontSize: 11,
                     ),
-                  ],
-                ),
-                const SizedBox(height: 6),
-                Row(
-                  children: [
-                    _buildBadge('$participantCount/$capacity', const Color(0xFF003EC7)),
-                    const SizedBox(width: 8),
-                    _buildBadge(approvalLabel, approvalMode == 'manual_verify'
-                        ? const Color(0xFFD97706)
-                        : const Color(0xFF005A3C)),
-                  ],
-                ),
-              ],
+                  ),
+                ],
+              ),
             ),
-          ),
-          const SizedBox(width: 8),
-          Icon(Icons.chevron_right, color: Colors.grey[400]),
-        ],
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  const SizedBox(height: 4),
+                  Row(
+                    children: [
+                      Icon(Icons.sports_soccer, size: 13, color: Colors.grey[500]),
+                      const SizedBox(width: 4),
+                      Text(
+                        sportType,
+                        style: TextStyle(color: Colors.grey[600], fontSize: 12),
+                      ),
+                      const SizedBox(width: 10),
+                      Icon(Icons.person_outline, size: 13, color: Colors.grey[500]),
+                      const SizedBox(width: 4),
+                      Text(
+                        hostName,
+                        style: TextStyle(color: Colors.grey[600], fontSize: 12),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  Row(
+                    children: [
+                      _buildBadge('$participantCount/$capacity', const Color(0xFF003EC7)),
+                      const SizedBox(width: 8),
+                      _buildBadge(approvalLabel, approvalMode == 'manual_verify'
+                          ? const Color(0xFFD97706)
+                          : const Color(0xFF005A3C)),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            Icon(Icons.chevron_right, color: Colors.grey[400]),
+          ],
+        ),
       ),
     );
   }

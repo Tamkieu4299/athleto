@@ -58,8 +58,8 @@ class VenueBookingWorker(BaseWorker):
                         SELECT 1 FROM bookings
                         WHERE court_id = %s
                           AND status = 'confirmed'
-                          AND tsrange(start_time, end_time, '[)') &&
-                              tsrange(%s::timestamptz, %s::timestamptz, '[)')
+                          AND tstzrange(start_time, end_time, '[)') &&
+                              tstzrange(%s::timestamptz, %s::timestamptz, '[)')
                     )
                     RETURNING id
                     """,

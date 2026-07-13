@@ -162,6 +162,12 @@ class ApiClient {
     });
   }
 
+  Future<void> leaveSession(String sessionId, String userId, String accessToken) async {
+    await _delete('/api/v1/sessions/$sessionId/participants/$userId', headers: {
+      'Authorization': 'Bearer $accessToken',
+    });
+  }
+
   Future<Map<String, dynamic>> createBooking(String accessToken, Map<String, dynamic> payload) async {
     return _postJson('/api/v1/bookings', body: payload, headers: {
       'Authorization': 'Bearer $accessToken',
@@ -180,8 +186,10 @@ class ApiClient {
     return _postJson('/api/v1/venues', body: payload, headers: {'Authorization': 'Bearer $accessToken'});
   }
 
-  Future<Map<String, dynamic>> getVenue(String venueId, String accessToken) async {
-    return _getJson('/api/v1/venues/$venueId', headers: {'Authorization': 'Bearer $accessToken'});
+  Future<Map<String, dynamic>> getVenue(String venueId, String? accessToken) async {
+    final headers = <String, String>{};
+    if (accessToken != null) headers['Authorization'] = 'Bearer $accessToken';
+    return _getJson('/api/v1/venues/$venueId', headers: headers);
   }
 
   Future<Map<String, dynamic>> updateVenue(String venueId, String accessToken, Map<String, dynamic> payload) async {
@@ -416,6 +424,34 @@ class ApiClient {
       body: {'status': status},
       headers: {'Authorization': 'Bearer $accessToken'},
     );
+  }
+
+  // --- Session group page ---
+
+  Future<Map<String, dynamic>> getSession(String sessionId, String? accessToken) async {
+    final headers = <String, String>{};
+    if (accessToken != null) headers['Authorization'] = 'Bearer $accessToken';
+    return _getJson('/api/v1/sessions/$sessionId', headers: headers);
+  }
+
+  Future<List<Map<String, dynamic>>> getSessionParticipants(String sessionId, String accessToken) async {
+    return _getJsonList('/api/v1/sessions/$sessionId/participants', headers: {'Authorization': 'Bearer $accessToken'});
+  }
+
+  Future<List<Map<String, dynamic>>> getSessionPosts(String sessionId) async {
+    return _getJsonList('/api/v1/sessions/$sessionId/posts');
+  }
+
+  Future<Map<String, dynamic>> createSessionPost(String sessionId, String accessToken, Map<String, dynamic> payload) async {
+    return _postJson('/api/v1/sessions/$sessionId/posts', body: payload, headers: {'Authorization': 'Bearer $accessToken'});
+  }
+
+  Future<List<Map<String, dynamic>>> getSessionReviews(String sessionId) async {
+    return _getJsonList('/api/v1/sessions/$sessionId/reviews');
+  }
+
+  Future<Map<String, dynamic>> createSessionReview(String sessionId, String accessToken, Map<String, dynamic> payload) async {
+    return _postJson('/api/v1/sessions/$sessionId/reviews', body: payload, headers: {'Authorization': 'Bearer $accessToken'});
   }
 
   // --- Court reviews ---

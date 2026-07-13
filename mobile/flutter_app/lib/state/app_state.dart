@@ -8,8 +8,13 @@ final apiClientProvider = Provider<ApiClient>((ref) => ApiClient());
 final dashboardSummaryProvider = FutureProvider<DashboardSummaryData>((ref) async {
   final client = ref.watch(apiClientProvider);
   final auth = ref.watch(authProvider);
-  final token = auth.isAuthenticated ? auth.accessToken : null;
-  return client.loadDashboardSummary(token);
+  if (!auth.isAuthenticated || auth.accessToken == null) {
+    return const DashboardSummaryData(
+      metrics: [], courtAvailability: [], venues: [], approvals: [],
+      classes: [], workspaceTree: [], feedItems: [], agenda: [],
+    );
+  }
+  return client.loadDashboardSummary(auth.accessToken!);
 });
 
 final sessionsProvider = FutureProvider<List<Map<String, dynamic>>>((ref) async {

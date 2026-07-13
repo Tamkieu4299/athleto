@@ -213,6 +213,26 @@ class CourtReview(BaseModel):
     created_at: datetime = Field(default_factory=datetime.utcnow)
 
 
+class SessionPost(BaseModel):
+    id: str
+    session_id: str
+    author_user_id: str
+    title: str
+    body: str
+    image_url: str | None = None
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+
+
+class SessionReview(BaseModel):
+    id: str
+    session_id: str
+    reviewer_user_id: str
+    reviewed_user_id: str
+    rating: int = Field(ge=1, le=5)
+    comment: str | None = None
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+
+
 class Notification(BaseModel):
     id: str
     user_id: str

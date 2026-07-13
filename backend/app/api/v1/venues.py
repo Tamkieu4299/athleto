@@ -19,7 +19,7 @@ def list_venues(current_user: dict = Depends(get_current_user)):
 
 
 @router.get("/{venue_id}", response_model=VenueResponse)
-def get_venue(venue_id: str, current_user: dict = Depends(get_current_user)):
+def get_venue(venue_id: str, current_user: dict = Depends(get_current_user_optional)):
     return service.get_venue(venue_id)
 
 

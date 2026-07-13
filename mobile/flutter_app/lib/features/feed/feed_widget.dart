@@ -14,16 +14,23 @@ class FeedWidget extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final auth = ref.watch(authProvider);
     final sessions = ref.watch(sessionsProvider).valueOrNull ?? <Map<String, dynamic>>[];
+    final mySessions = ref.watch(mySessionsProvider).valueOrNull ?? [];
+    final joinedIds = mySessions.map((s) => s['id']?.toString() ?? '').toSet();
     final theme = Theme.of(context);
 
-    final matches = sessions.map((s) => {
-      'id': s['id']?.toString() ?? '',
-      'title': s['title']?.toString() ?? 'Open Match',
-      'level': s['skill_level']?.toString() ?? 'All levels',
-      'location': s['location'] is Map ? (s['location'] as Map)['name']?.toString() ?? '' : '',
-      'time': _formatTime(s['starts_at']?.toString()),
-      'slots': '${s['capacity']?.toString() ?? '?'} Slots',
-      'cta': 'Join Match',
+    final matches = sessions.map((s) {
+      final id = s['id']?.toString() ?? '';
+      final isJoined = joinedIds.contains(id);
+      return {
+        'id': id,
+        'title': s['title']?.toString() ?? 'Open Match',
+        'level': s['skill_level']?.toString() ?? 'All levels',
+        'location': s['location'] is Map ? (s['location'] as Map)['name']?.toString() ?? '' : '',
+        'time': _formatTime(s['starts_at']?.toString()),
+        'slots': '${s['capacity']?.toString() ?? '?'} Slots',
+        'cta': isJoined ? 'Joined' : 'Join Match',
+        'isJoined': isJoined.toString(),
+      };
     }).toList();
     return CustomScrollView(
       slivers: [
@@ -81,19 +88,27 @@ class FeedWidget extends ConsumerWidget {
                           );
                         }
                       }
-                      ref.invalidate(mySessionsProvider);
                       if (context.mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(content: Text('Joined successfully!')),
                         );
                       }
                     } catch (e) {
-                      if (context.mounted) {
+                      final msg = e.toString();
+                      // 409 = already joined — not a real error
+                      if (msg.contains('409') || msg.contains('Already') || msg.contains('already')) {
+                        if (context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text('Already in this session')),
+                          );
+                        }
+                      } else if (context.mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(content: Text('Failed to join session')),
                         );
                       }
                     }
+                    ref.invalidate(mySessionsProvider);
                   },
                 );
               },
@@ -337,12 +352,13 @@ class _MatchCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isPro = match['level'] == 'Pro';
+    final isJoined = match['isJoined'] == 'true';
     final accent = isPro ? const Color(0xFF0052FF) : const Color(0xFF007550);
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFFC3C5D9)),
+        border: Border.all(color: isJoined ? const Color(0xFF005A3C).withValues(alpha: 0.3) : const Color(0xFFC3C5D9)),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withOpacity(0.04),
@@ -364,13 +380,20 @@ class _MatchCard extends StatelessWidget {
                 foreground: isPro ? const Color(0xFF003EC7) : const Color(0xFF005A3C),
                 background: isPro ? const Color(0xFFDDE1FF) : const Color(0xFFD5E3FD),
               ),
-              Text(
-                match['slots'] ?? '4/6 Slots',
-                style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                      color: const Color(0xFF515F74),
-                      fontWeight: FontWeight.w600,
-                    ),
-              ),
+              if (isJoined)
+                const _Pill(
+                  label: 'Joined',
+                  foreground: Color(0xFF005A3C),
+                  background: Color(0xFFD5F5E8),
+                )
+              else
+                Text(
+                  match['slots'] ?? '4/6 Slots',
+                  style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                        color: const Color(0xFF515F74),
+                        fontWeight: FontWeight.w600,
+                      ),
+                ),
             ],
           ),
           const SizedBox(height: 8),
@@ -387,21 +410,32 @@ class _MatchCard extends StatelessWidget {
           const SizedBox(height: 8),
           SizedBox(
             width: double.infinity,
-            child: FilledButton(
-              style: FilledButton.styleFrom(
-                backgroundColor: accent,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                padding: const EdgeInsets.symmetric(vertical: 10),
-              ),
-              onPressed: () {
-                if (!isAuthenticated) {
-                  showLoginRequiredDialog(context);
-                  return;
-                }
-                onJoin?.call();
-              },
-              child: Text(match['cta'] ?? 'Join Match'),
-            ),
+            child: isJoined
+                ? OutlinedButton(
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: const Color(0xFF005A3C),
+                      side: const BorderSide(color: Color(0xFF005A3C)),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      padding: const EdgeInsets.symmetric(vertical: 10),
+                    ),
+                    onPressed: null,
+                    child: const Text('Joined'),
+                  )
+                : FilledButton(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: accent,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      padding: const EdgeInsets.symmetric(vertical: 10),
+                    ),
+                    onPressed: () {
+                      if (!isAuthenticated) {
+                        showLoginRequiredDialog(context);
+                        return;
+                      }
+                      onJoin?.call();
+                    },
+                    child: Text(match['cta'] ?? 'Join Match'),
+                  ),
           ),
         ],
       ),

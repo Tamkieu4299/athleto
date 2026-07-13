@@ -538,6 +538,43 @@ class ParticipantStatusUpdateRequest(BaseModel):
     status: JoinStatus
 
 
+class SessionPostCreateRequest(BaseModel):
+    title: str
+    body: str
+    image_url: str | None = None
+
+
+class SessionPostResponse(BaseModel):
+    id: str
+    session_id: str
+    author_user_id: str
+    title: str
+    body: str
+    image_url: str | None = None
+    created_at: datetime
+
+
+class SessionReviewCreateRequest(BaseModel):
+    reviewed_user_id: str
+    rating: int = Field(ge=1, le=5)
+    comment: str | None = None
+
+
+class SessionReviewResponse(BaseModel):
+    id: str
+    session_id: str
+    reviewer_user_id: str
+    reviewed_user_id: str
+    rating: int
+    comment: str | None = None
+    created_at: datetime
+
+
+class SessionParticipantsResponse(BaseModel):
+    session_id: str
+    participants: list[dict]
+
+
 class NotificationResponse(BaseModel):
     id: str
     type: str

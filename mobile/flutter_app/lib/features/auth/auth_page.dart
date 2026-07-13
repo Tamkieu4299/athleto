@@ -38,10 +38,20 @@ class _AuthPageState extends ConsumerState<AuthPage> {
 
     if (_isLogin) {
       final success = await auth.login(client, email, password);
-      if (success && mounted) Navigator.of(context).pop();
+      if (success && mounted) {
+        ref.invalidate(dashboardSummaryProvider);
+        ref.invalidate(mySessionsProvider);
+        ref.invalidate(hostedSessionsProvider);
+        Navigator.of(context).pop();
+      }
     } else {
       final success = await auth.registerWithRole(client, email, password, displayName, role: _selectedRole);
-      if (success && mounted) Navigator.of(context).pop();
+      if (success && mounted) {
+        ref.invalidate(dashboardSummaryProvider);
+        ref.invalidate(mySessionsProvider);
+        ref.invalidate(hostedSessionsProvider);
+        Navigator.of(context).pop();
+      }
     }
   }
 

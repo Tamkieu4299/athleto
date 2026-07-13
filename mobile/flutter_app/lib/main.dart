@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'features/auth/auth_controller.dart';
 import 'features/auth/auth_page.dart';
-import 'features/bookings/booking_page.dart';
 import 'features/chat/chat_page.dart';
 import 'features/feed/feed_widget.dart';
 import 'features/host/host_dashboard.dart';
@@ -117,13 +116,6 @@ class Shell extends ConsumerWidget {
     final summaryAsync = ref.watch(dashboardSummaryProvider);
     final summary = summaryAsync.valueOrNull;
 
-    if (summary == null && !auth.isAuthenticated) {
-      return _buildBody(context, ref, auth, const DashboardSummaryData(
-        metrics: [], courtAvailability: [], venues: [], approvals: [],
-        classes: [], workspaceTree: [], feedItems: [], agenda: [],
-      ), tab);
-    }
-
     if (summary == null) {
       return Scaffold(
         body: Center(
@@ -167,21 +159,6 @@ class Shell extends ConsumerWidget {
           },
         )
         .toList();
-    final bookings = summary.approvals
-        .map(
-          (approval) => {
-            'title': approval['name']?.toString() ?? '',
-            'meta': '${approval['status']?.toString() ?? ''} • ${approval['note']?.toString() ?? ''}',
-            'status': approval['status']?.toString() ?? 'Pending',
-            'accent': approval['color'] == '#005a3c'
-                ? const Color(0xFF005A3C)
-                : approval['color'] == '#0d1c2f'
-                    ? const Color(0xFF0D1C2F)
-                    : const Color(0xFF003EC7),
-            'icon': Icons.calendar_month,
-          },
-        )
-        .toList();
     final profileMetrics = summary.metrics;
     final isManager = auth.isManager;
 
@@ -195,9 +172,6 @@ class Shell extends ConsumerWidget {
       const UpcomingPage(),
       if (isManager) ...[
         const MyCourtsPage(),
-        BookingPage(bookings: bookings),
-      ] else ...[
-        BookingPage(bookings: bookings),
       ],
       ProfilePage(
         profile: auth.profile,
@@ -212,7 +186,6 @@ class Shell extends ConsumerWidget {
             NavigationDestination(icon: Icon(Icons.chat_bubble_outline), selectedIcon: Icon(Icons.chat_bubble), label: 'Chat'),
             NavigationDestination(icon: Icon(Icons.event_outlined), selectedIcon: Icon(Icons.event), label: 'Upcoming'),
             NavigationDestination(icon: Icon(Icons.storefront_outlined), selectedIcon: Icon(Icons.storefront), label: 'My Courts'),
-            NavigationDestination(icon: Icon(Icons.event_available_outlined), selectedIcon: Icon(Icons.event_available), label: 'Bookings'),
             NavigationDestination(icon: Icon(Icons.person_outline), selectedIcon: Icon(Icons.person), label: 'Profile'),
           ]
         : const [
@@ -220,7 +193,6 @@ class Shell extends ConsumerWidget {
             NavigationDestination(icon: Icon(Icons.explore_outlined), selectedIcon: Icon(Icons.explore), label: 'Explore'),
             NavigationDestination(icon: Icon(Icons.chat_bubble_outline), selectedIcon: Icon(Icons.chat_bubble), label: 'Chat'),
             NavigationDestination(icon: Icon(Icons.event_outlined), selectedIcon: Icon(Icons.event), label: 'Upcoming'),
-            NavigationDestination(icon: Icon(Icons.event_available_outlined), selectedIcon: Icon(Icons.event_available), label: 'Bookings'),
             NavigationDestination(icon: Icon(Icons.person_outline), selectedIcon: Icon(Icons.person), label: 'Profile'),
           ];
 

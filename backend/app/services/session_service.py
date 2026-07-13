@@ -63,28 +63,46 @@ class SessionService:
         session = self.sessions.get(session_id)
         participants = store.participants[session_id]
         approval_mode = session["approval_mode"]
+        join_status = "accepted" if approval_mode == "auto_accept" else "pending"
 
-        # --- Tier 1: Redis atomic slot check ---
-        redis = await get_redis()
+        # Check for duplicate
+        for p in participants:
+            if p["user_id"] == user_id:
+                raise ConflictError("Already a participant of this session")
+
+        # --- Tier 1: Redis atomic slot check (best-effort) ---
         slot_key = f"session:{session_id}:slots"
-
-        # Seed the slot key if it doesn't exist yet (NX = only if absent)
-        accepted_count = sum(1 for p in participants if p["join_status"] == JoinStatus.accepted.value)
+        accepted_count = sum(1 for p in participants if p["join_status"] == "accepted")
         remaining = max(int(session["capacity"]) - accepted_count, 0)
-        await redis.set(slot_key, remaining, nx=True)
 
-        result = await redis.eval(_LUA_SLOT_DECR, 1, slot_key)
-
-        if result == 0:
-            raise ConflictError("Session capacity reached")
-
-        if result == -1:
-            # Cold Redis fallback — check in-memory store directly
-            logger.warning("Redis slot key missing for session %s — falling back to in-memory check", session_id)
+        try:
+            redis = await get_redis()
+            await redis.set(slot_key, remaining, nx=True)
+            result = await redis.eval(_LUA_SLOT_DECR, 1, slot_key)
+            if result == 0:
+                raise ConflictError("Session capacity reached")
+            if result == -1:
+                if accepted_count >= int(session["capacity"]):
+                    raise ConflictError("Session capacity reached")
+        except ConflictError:
+            raise
+        except Exception as exc:
+            # Redis unavailable — fall back to in-memory check
+            logger.warning("Redis unavailable for join, using in-memory check: %s", exc)
             if accepted_count >= int(session["capacity"]):
                 raise ConflictError("Session capacity reached")
 
-        # --- Write outbox row synchronously before producing to Kafka ---
+        # --- Write to in-memory store (always — ensures immediate availability) ---
+        participant = {
+            "id": str(uuid.uuid4()),
+            "session_id": session_id,
+            "user_id": user_id,
+            "participant_role": "attendee",
+            "join_status": join_status,
+        }
+        participants.append(participant)
+
+        # --- Best-effort: write to Postgres outbox + Kafka (production path) ---
         tracking_id = str(uuid.uuid4())
         try:
             async with await psycopg.AsyncConnection.connect(settings.postgres_async_dsn) as conn:
@@ -97,29 +115,20 @@ class SessionService:
                     (tracking_id, session_id, user_id,
                      json.dumps({"session_id": session_id, "user_id": user_id})),
                 )
-        except Exception as exc:
-            # Outbox write failed — restore the Redis counter and surface the error
-            logger.error("Outbox write failed for session %s user %s: %s", session_id, user_id, exc)
-            await redis.incr(slot_key)
-            raise
-
-        # --- Tier 2: produce to Kafka ---
-        event = UserJoinRequestedEvent(
-            tracking_id=tracking_id,
-            session_id=session_id,
-            user_id=user_id,
-            approval_mode=approval_mode,
-        )
-        try:
+            event = UserJoinRequestedEvent(
+                tracking_id=tracking_id,
+                session_id=session_id,
+                user_id=user_id,
+                approval_mode=approval_mode,
+            )
             await produce(MATCH_REGISTRATION_TOPIC, session_id, event.model_dump())
         except Exception as exc:
-            logger.error("Kafka produce failed for session %s user %s: %s", session_id, user_id, exc)
-            await redis.incr(slot_key)
-            raise
+            # Postgres/Kafka unavailable — participant is still in in-memory store, which is fine
+            logger.warning("Async outbox/Kafka write skipped for session %s user %s: %s", session_id, user_id, exc)
 
         return {
             "tracking_id": tracking_id,
-            "status": "pending",
+            "status": join_status,
             "polling_url": f"/api/v1/transactions/{tracking_id}",
         }
 
@@ -135,6 +144,21 @@ class SessionService:
 
     def list_participants(self, session_id: str) -> list[dict]:
         return list(store.participants[session_id])
+
+    def get_participants_with_details(self, session_id: str) -> list[dict]:
+        """Participants enriched with user profile data."""
+        participants = list(store.participants[session_id])
+        results = []
+        for p in participants:
+            user = store.users.get(p["user_id"], {})
+            profile = store.profiles.get(p["user_id"], {})
+            results.append({
+                **p,
+                "display_name": user.get("display_name", p["user_id"]),
+                "avatar_url": profile.get("avatar_url"),
+                "sports": profile.get("sports", []),
+            })
+        return results
 
     def my_sessions(self, user_id: str) -> list[dict]:
         """Sessions the user has joined (accepted or pending)."""
@@ -239,3 +263,68 @@ class SessionService:
             await redis.incr(slot_key)
         except Exception:
             pass
+
+    async def leave_session(self, session_id: str, user_id: str) -> dict:
+        """Remove the current user from a session. Host cannot leave their own session."""
+        session = self.get_session(session_id)
+        if not session:
+            raise NotFoundError("Session not found")
+
+        if session["host_user_id"] == user_id:
+            from app.core.exceptions import ForbiddenError
+            raise ForbiddenError("Host cannot leave their own session")
+
+        participants = store.participants[session_id]
+        participant = None
+        for i, p in enumerate(participants):
+            if p["user_id"] == user_id:
+                participant = participants.pop(i)
+                break
+
+        if not participant:
+            raise NotFoundError("You are not a participant of this session")
+
+        persistence.mirror("participants", f"{session_id}:{user_id}", None)
+
+        # Restore Redis slot
+        await self._restore_slot_on_accept(session_id)
+
+        # Post system message
+        user_name = store.users.get(user_id, {}).get("display_name", "A player")
+        self.chat_service.post_message(session_id, "system", f"{user_name} left the session")
+
+        return participant
+
+    def list_session_posts(self, session_id: str) -> list[dict]:
+        return sorted(store.session_posts.get(session_id, []), key=lambda p: p.get("created_at", ""), reverse=True)
+
+    def create_session_post(self, session_id: str, author_user_id: str, payload: dict) -> dict:
+        self.get_session(session_id)  # validate exists
+        post_id = store.next_id("session_post")
+        from app.models.entities import SessionPost
+        post = SessionPost(
+            id=post_id,
+            session_id=session_id,
+            author_user_id=author_user_id,
+            **payload,
+        )
+        post_dict = post.model_dump()
+        store.session_posts[session_id].append(post_dict)
+        return post_dict
+
+    def list_session_reviews(self, session_id: str) -> list[dict]:
+        return sorted(store.session_reviews.get(session_id, []), key=lambda r: r.get("created_at", ""), reverse=True)
+
+    def create_session_review(self, session_id: str, reviewer_user_id: str, payload: dict) -> dict:
+        self.get_session(session_id)  # validate exists
+        review_id = store.next_id("session_review")
+        from app.models.entities import SessionReview
+        review = SessionReview(
+            id=review_id,
+            session_id=session_id,
+            reviewer_user_id=reviewer_user_id,
+            **payload,
+        )
+        review_dict = review.model_dump()
+        store.session_reviews[session_id].append(review_dict)
+        return review_dict

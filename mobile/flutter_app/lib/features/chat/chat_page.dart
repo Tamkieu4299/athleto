@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../state/app_state.dart';
-import 'chat_detail_page.dart';
+import '../sessions/session_group_page.dart';
 
 class ChatPage extends ConsumerWidget {
   const ChatPage({super.key});
@@ -121,7 +121,7 @@ class _ChatThread extends StatelessWidget {
       onTap: () {
         Navigator.of(context).push(
           MaterialPageRoute<void>(
-            builder: (_) => ChatDetailPage(sessionId: sessionId, title: name),
+            builder: (_) => SessionGroupPage(sessionId: sessionId, sessionTitle: name),
           ),
         );
       },

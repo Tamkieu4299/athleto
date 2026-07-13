@@ -587,6 +587,16 @@ def seed_data() -> None:
         store.participants[s["id"]] = []
         store.chats[s["id"]] = {"id": store.next_id("chat"), "session_id": s["id"], "messages": []}
 
+    # Seed test user (user_5) as participant in all sessions
+    for s in sessions:
+        store.participants[s["id"]].append({
+            "id": store.next_id("participant"),
+            "session_id": s["id"],
+            "user_id": "user_5",
+            "participant_role": "attendee",
+            "join_status": "accepted",
+        })
+
     # ── Bookings ───────────────────────────────────────────────────────
     tomorrow_10 = (now + timedelta(days=1, hours=10)).isoformat()
     tomorrow_11 = (now + timedelta(days=1, hours=11)).isoformat()

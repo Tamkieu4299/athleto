@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../state/app_state.dart';
+import '../courts/court_detail_page.dart';
+import '../courts/venue_profile_page.dart';
 import 'booking_manager_page.dart';
 import 'court_editor_page.dart';
 import 'court_posts_page.dart';
@@ -196,8 +198,12 @@ class _VenueSection extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Venue header
-          Padding(
+          // Venue header — tap to open venue profile
+          GestureDetector(
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => VenueProfilePage(venueId: venue['id'] as String)),
+            ),
+            child: Padding(
             padding: const EdgeInsets.all(16),
             child: Row(
               children: [
@@ -239,6 +245,7 @@ class _VenueSection extends ConsumerWidget {
               ],
             ),
           ),
+          ), // GestureDetector close
           // Venue actions
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -292,6 +299,9 @@ class _CourtRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final isOpen = court['status']?.toString() == 'open';
     return ListTile(
+      onTap: () => Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) => CourtDetailPage(courtId: court['id'] as String)),
+      ),
       leading: Container(
         width: 36,
         height: 36,
