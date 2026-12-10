@@ -11,9 +11,11 @@ dist/
 build/
 coverage/
 backend/.venv/
+backend/*.egg-info/
 uploads/
 mobile/flutter_app/build/
 web/dashboard/dist/
+webapp/dist/
 
 # Flutter / Dart
 .dart_tool/

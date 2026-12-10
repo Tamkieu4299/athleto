@@ -11,6 +11,7 @@ from app.core.redis_client import close_redis, get_redis
 from app.core.store import store
 from app.models.entities import JoinStatus
 from app.services.auth_service import AuthService
+from app.services.club_seed import seed_club_if_missing
 from app.services.seed import seed_data
 
 logger = logging.getLogger(__name__)
@@ -20,6 +21,7 @@ logger = logging.getLogger(__name__)
 async def lifespan(_app: FastAPI):
     configure_logging()
     seed_data()
+    seed_club_if_missing()
     AuthService().seed_admin()
 
     # --- Redis: connect and seed slot counters for all sessions ---

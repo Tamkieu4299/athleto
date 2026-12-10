@@ -26,6 +26,17 @@ class AppStore:
     session_posts: dict[str, list[dict]] = field(default_factory=lambda: defaultdict(list))
     session_reviews: dict[str, list[dict]] = field(default_factory=lambda: defaultdict(list))
     notifications: dict[str, list[dict]] = field(default_factory=lambda: defaultdict(list))
+    # Tennis community club (single club; see ADR 0002)
+    club: dict | None = None
+    club_groups: dict[str, dict] = field(default_factory=dict)
+    club_seasons: dict[str, dict] = field(default_factory=dict)
+    club_members: dict[str, dict] = field(default_factory=dict)
+    club_season_entries: dict[str, dict[str, dict]] = field(
+        default_factory=lambda: defaultdict(dict)
+    )
+    club_notice: dict | None = None
+    club_organizers: dict[str, bool] = field(default_factory=dict)
+    club_claims: dict[str, dict] = field(default_factory=dict)
 
     def next_id(self, prefix: str) -> str:
         self.counters[prefix] += 1

@@ -60,8 +60,9 @@ All features. Additionally:
 ## Repository Layout
 
 - `backend/` — FastAPI backend (52 API endpoints)
-- `mobile/flutter_app/` — Flutter mobile app (20 pages/screens)
-- `web/dashboard/` — React dashboard
+- `webapp/` — community website (build this now)
+- `mobile/flutter_app/` — Flutter app (later)
+- `web/dashboard/` — venue operator dashboard
 - `infra/` — Docker runtime files
 
 ## Prerequisites
