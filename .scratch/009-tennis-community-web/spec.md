@@ -1,1 +1,0 @@
-See `specs/009-tennis-community-web/spec.md` (Club ladder).

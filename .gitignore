@@ -6,6 +6,8 @@ __pycache__/
 *.log
 .env
 .env.*
+!backend/.env.community.example
+!backend/.env.example
 node_modules/
 dist/
 build/
@@ -13,21 +15,5 @@ coverage/
 backend/.venv/
 backend/*.egg-info/
 uploads/
-mobile/flutter_app/build/
-web/dashboard/dist/
 webapp/dist/
-
-# Flutter / Dart
-.dart_tool/
-.flutter-plugins
-.flutter-plugins-dependencies
-*.iml
-
-# iOS / macOS
-mobile/flutter_app/ios/Pods/
-mobile/flutter_app/ios/.symlinks/
-mobile/flutter_app/macos/Pods/
-
-# Generated plugin registrants (regenerated on flutter pub get)
-mobile/flutter_app/windows/flutter/generated_plugin_registrant.cc
-mobile/flutter_app/windows/flutter/generated_plugins.cmake
+.scratch/

@@ -36,6 +36,11 @@ class PersistenceTargets:
 class PersistenceGateway:
     def __init__(self) -> None:
         self.targets = PersistenceTargets()
+        if settings.light_stack:
+            self._postgres = None
+            self._mongo = None
+            self._elastic = None
+            return
         self._postgres = self._connect_postgres()
         self._mongo = self._connect_mongo()
         self._elastic = self._connect_elastic()
